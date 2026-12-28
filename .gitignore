@@ -1,0 +1,22 @@
+# Files Git should NOT track
+
+# Virtual environment (big, and anyone can recreate it with pip install -r requirements.txt)
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Generated files (rebuilt by the code)
+index.json
+python_basics/notes.txt
+python_basics/summary.json
+
+# Secrets: NEVER commit passwords or API keys
+.env
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
