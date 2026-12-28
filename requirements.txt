@@ -1,0 +1,5 @@
+ollama>=0.6,<1
+mcp>=2,<3
+fastapi>=0.115
+uvicorn>=0.30
+https://ai-learn-python.netlify.app

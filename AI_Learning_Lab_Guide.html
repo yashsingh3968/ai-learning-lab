@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Learning Lab: Python, Git, Ollama, RAG, MCP and Docker, step by step</title>
+<style>
+:root{
+  --bg:#f7f6f2; --paper:#ffffff; --ink:#1f2328; --muted:#5b6470; --line:#e3e1da;
+  --accent:#0f766e; --accent-soft:#e6f4f2; --warn:#b45309; --warn-soft:#fef6e7;
+  --tip:#1d4ed8; --tip-soft:#eef3ff; --code-bg:#14181f; --code-ink:#e6edf3; --out-bg:#f1f0ea;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}
+a{color:var(--accent)}
+nav#side{position:fixed;top:0;left:0;bottom:0;width:270px;overflow-y:auto;background:#10201e;color:#cfe3df;padding:22px 16px 40px}
+nav#side h2{font-size:15px;color:#fff;margin:0 0 4px;letter-spacing:.3px}
+nav#side .sub{font-size:12px;color:#8fb3ad;margin-bottom:14px}
+nav#side a{display:block;color:#cfe3df;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}
+nav#side a:hover,nav#side a.active{background:#1e3a36;color:#fff}
+nav#side .num{display:inline-block;width:24px;color:#6fd3c4;font-weight:600}
+.progress{margin:6px 0 16px;background:#1e3a36;border-radius:20px;height:8px;overflow:hidden}
+.progress div{height:100%;width:0;background:#34d399;transition:width .3s}
+#progress-text{font-size:12px;color:#8fb3ad}
+main{margin-left:270px;padding:36px 48px 120px;max-width:1080px}
+header.hero{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;border-radius:16px;padding:34px 36px;margin-bottom:28px}
+header.hero h1{margin:0 0 8px;font-size:32px;line-height:1.2}
+header.hero p{margin:6px 0;color:#d6efe9;max-width:760px}
+.badges span{display:inline-block;background:rgba(255,255,255,.14);border-radius:20px;padding:3px 12px;margin:10px 6px 0 0;font-size:13px}
+section.module{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 32px;margin:0 0 28px}
+section.module>h2{margin:0 0 4px;font-size:26px}
+.goal{color:var(--muted);margin:0 0 18px}
+h3{margin:30px 0 8px;font-size:19px;padding-top:6px;border-top:1px dashed var(--line)}
+h3:first-of-type{border-top:none}
+h4{margin:20px 0 6px;font-size:16px}
+.step{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;margin-right:8px;font-weight:600;vertical-align:2px}
+code{font-family:var(--mono);font-size:.9em;background:#eeede6;padding:1px 5px;border-radius:4px}
+pre{position:relative;margin:10px 0 16px;border-radius:10px;overflow:auto;font:13.5px/1.55 var(--mono)}
+pre.cmd,pre.code{background:var(--code-bg);color:var(--code-ink);padding:16px 18px}
+pre.cmd::before{content:"TERMINAL";position:absolute;top:6px;right:84px;font:600 10px var(--sans);color:#7d8590;letter-spacing:1px}
+pre.out{background:var(--out-bg);color:#333;padding:12px 16px;border:1px solid var(--line)}
+pre.out::before{content:"EXPECTED OUTPUT (yours may differ a little)";display:block;font:600 10px var(--sans);color:#8a8a80;letter-spacing:1px;margin-bottom:6px}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.c{color:#8b949e}
+.filebox{margin:12px 0 18px;border-radius:10px;overflow:hidden;border:1px solid #2b313b}
+.filebox .fname{background:#232a35;color:#c9d1d9;font:600 13px var(--mono);padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+.filebox .fname em{font:400 12px var(--sans);color:#8b949e;font-style:normal}
+.filebox pre{margin:0;border-radius:0;max-height:560px}
+button.copy{position:absolute;top:8px;right:8px;background:#2d333b;color:#cdd9e5;border:1px solid #444c56;border-radius:6px;font:12px var(--sans);padding:3px 10px;cursor:pointer}
+button.copy:hover{background:#3b434e}
+pre.out button.copy{background:#e5e3da;color:#444;border-color:#cfccc0}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.os>div>.label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:-6px;text-transform:uppercase;letter-spacing:.6px}
+@media(max-width:900px){.os{grid-template-columns:1fr}}
+.note,.tip,.warn,.why{border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.tip{background:var(--tip-soft);border-left:4px solid var(--tip)}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.why{background:#f6f0ff;border-left:4px solid #7c3aed}
+.note b:first-child,.tip b:first-child,.warn b:first-child,.why b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f0ea}
+td:first-child{font-weight:600;white-space:nowrap}
+.gl td:first-child{width:190px;white-space:normal}
+label.done{display:inline-flex;gap:8px;align-items:center;margin:6px 0 4px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fafaf7;font-size:14px;cursor:pointer;user-select:none}
+label.done input{width:17px;height:17px;accent-color:var(--accent)}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.plan a{display:block;text-decoration:none;color:var(--ink);background:#fafaf7;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.plan a:hover{border-color:var(--accent)}
+.plan b{color:var(--accent)}
+.plan small{display:block;color:var(--muted);line-height:1.4;margin-top:4px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 18px}
+.flow .box{background:#fafaf7;border:2px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:14px;text-align:center;min-width:110px}
+.flow .box small{display:block;color:var(--muted);font-size:12px}
+.flow .arrow{color:var(--accent);font-size:22px;font-weight:700}
+.flow .box.alt{border-color:#7c3aed}
+.ex{background:#fffdf5;border:1px solid #eadfb8;border-radius:10px;padding:12px 18px;margin:16px 0}
+.ex h4{margin-top:4px}
+.ex ol{margin:6px 0;padding-left:22px}
+details{margin:6px 0 10px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+.tree{background:#fafaf7;border:1px solid var(--line);color:#333}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:30px}
+#menu-btn{display:none}
+@media(max-width:980px){
+  nav#side{transform:translateX(-100%);transition:transform .25s;z-index:20}
+  nav#side.open{transform:none}
+  main{margin-left:0;padding:20px 16px 100px}
+  section.module{padding:20px 18px}
+  #menu-btn{display:block;position:fixed;bottom:18px;right:18px;z-index:30;background:var(--accent);color:#fff;border:none;border-radius:30px;padding:12px 18px;font:600 14px var(--sans);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+}
+@media print{nav#side,#menu-btn,button.copy{display:none}main{margin:0}}
+</style>
+</head>
+<body>
+
+<nav id="side">
+  <h2>AI Learning Lab</h2>
+  <div class="sub">Your progress</div>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="progress-text">0 steps done</div>
+  <br>
+  <a href="#plan"><span class="num">★</span>The plan</a>
+  <a href="#m0"><span class="num">0</span>Set up your laptop</a>
+  <a href="#m1"><span class="num">1</span>Words to know</a>
+  <a href="#m2"><span class="num">2</span>Git and GitHub</a>
+  <a href="#m3"><span class="num">3</span>Python basics</a>
+  <a href="#m4"><span class="num">4</span>Talking to an LLM</a>
+  <a href="#m5"><span class="num">5</span>RAG from scratch</a>
+  <a href="#m6"><span class="num">6</span>MCP and agents</a>
+  <a href="#m7"><span class="num">7</span>A web API</a>
+  <a href="#m8"><span class="num">8</span>Docker</a>
+  <a href="#m9"><span class="num">9</span>Practice and next steps</a>
+  <a href="#help"><span class="num">?</span>Troubleshooting</a>
+  <a href="#cheats"><span class="num">⌘</span>Cheat sheets</a>
+</nav>
+<button id="menu-btn" onclick="document.getElementById('side').classList.toggle('open')">☰ Menu</button>
+
+<main>
+
+<header class="hero">
+  <h1>AI Learning Lab</h1>
+  <p>A hands-on, step-by-step guide for complete beginners. You will build one small project, a question-answering assistant for an imaginary café, and learn each idea by actually doing it.</p>
+  <p>Everything runs on <b>your own laptop</b>: Python, Ollama (local AI models) and Docker Desktop. No paid accounts or API keys needed. You only need a free GitHub account.</p>
+  <div class="badges"><span>Python</span><span>Git and GitHub</span><span>Ollama / LLMs</span><span>Embeddings</span><span>RAG</span><span>MCP</span><span>AI agents</span><span>FastAPI</span><span>Docker</span></div>
+</header>
+
+<!-- ============================================================ PLAN -->
+<section class="module" id="plan">
+  <h2>The plan</h2>
+  <p class="goal">You will build ONE project called <code>ai-learning-lab</code>. Each module adds a piece, and you save your work to GitHub after each one.</p>
+  <div class="plan">
+    <a href="#m0"><b>0 · Setup</b><small>Install and check Python, Git, VS Code, Ollama and Docker. Check your AI models.</small></a>
+    <a href="#m1"><b>1 · Words to know</b><small>Plain-English glossary of AI, RAG, MCP, Git and Docker terms.</small></a>
+    <a href="#m2"><b>2 · Git and GitHub</b><small>Create a repo, clone, add, commit, push, .gitignore, branches, pull requests and pull.</small></a>
+    <a href="#m3"><b>3 · Python basics</b><small>Variables, lists, dicts, loops, functions, files, JSON, classes, errors, async, venv, pip.</small></a>
+    <a href="#m4"><b>4 · Talking to an LLM</b><small>Chat with qwen2.5 from Python: roles, temperature, streaming, memory, embeddings.</small></a>
+    <a href="#m5"><b>5 · RAG from scratch</b><small>Load, chunk, embed, store, retrieve and answer from café documents, with sources.</small></a>
+    <a href="#m6"><b>6 · MCP and agents</b><small>Build an MCP server (tools, resource, prompt), a client, and an agent where the AI picks tools.</small></a>
+    <a href="#m7"><b>7 · A web API</b><small>Wrap the assistant in FastAPI and test it in your browser.</small></a>
+    <a href="#m8"><b>8 · Docker</b><small>Dockerfile, image, container, ports, logs, env vars, volumes and docker compose.</small></a>
+    <a href="#m9"><b>9 · Practice</b><small>Challenges to test yourself, and ideas for what to learn next.</small></a>
+  </div>
+  <h3>What your project will look like at the end</h3>
+<pre class="tree"><code>ai-learning-lab/
+├── python_basics/          ← Module 3: six small lessons + students.csv
+├── data/                   ← Module 5: sample café documents (the "knowledge")
+│   ├── menu.txt
+│   ├── hours_and_location.txt
+│   ├── policies.txt
+│   └── loyalty_program.txt
+├── ollama_chat.py          ← Module 4: chat with an LLM
+├── ollama_embed.py         ← Module 4: embeddings
+├── rag.py                  ← Module 5: Retrieval-Augmented Generation
+├── mcp_server.py           ← Module 6: MCP server
+├── mcp_client.py           ← Module 6: MCP client
+├── mcp_agent.py            ← Module 6: AI agent using MCP tools
+├── app.py                  ← Module 7: web API
+├── requirements.txt        ← list of Python packages
+├── Dockerfile              ← Module 8: recipe for the Docker image
+├── docker-compose.yml      ← Module 8: how to run it
+├── .dockerignore
+├── .gitignore
+└── README.md</code></pre>
+  <div class="tip"><b>How to use this guide</b>
+  Type the code yourself rather than copying when you can. Typing is how you learn. Use the <b>Copy</b> buttons for long files. Tick <b>Done</b> after each step; your progress is saved in this browser. A finished copy of the whole project is in the <code>reference-project</code> folder of the zip, so you can compare if you get stuck.</div>
+  <div class="note"><b>Two kinds of commands in this guide</b>
+  Where Windows and Mac/Linux commands differ, both are shown side by side. On Windows use <b>PowerShell</b> (or the terminal inside VS Code). On Mac use the <b>Terminal</b> app.</div>
+</section>
+
+<!-- ============================================================ MODULE 0 -->
+<section class="module" id="m0">
+  <h2>Module 0 · Set up your laptop</h2>
+  <p class="goal">Goal: make sure every tool is installed and working before you write any code.</p>
+
+  <h3><span class="step">0.1</span>Open a terminal</h3>
+  <p>A <b>terminal</b> (also called command line or shell) is a window where you type commands instead of clicking. Windows: press <code>Start</code>, type <b>PowerShell</b>, press Enter. Mac: press <code>Cmd + Space</code>, type <b>Terminal</b>, press Enter.</p>
+  <label class="done"><input type="checkbox" data-id="0.1"> Done</label>
+
+  <h3><span class="step">0.2</span>Check Python</h3>
+  <div class="os">
+    <div><div class="label">Windows</div><pre class="cmd"><code>python --version</code></pre></div>
+    <div><div class="label">Mac / Linux</div><pre class="cmd"><code>python3 --version</code></pre></div>
+  </div>
+  <pre class="out"><code>Python 3.12.4</code></pre>
+  <p>You need <b>3.10 or newer</b>. If it's missing, download it from <a href="https://www.python.org/downloads/" target="_blank">python.org/downloads</a>.</p>
+  <div class="warn"><b>Windows: very important</b>On the first installer screen, tick <b>"Add python.exe to PATH"</b>. If you forgot, run the installer again and choose "Modify". If <code>python</code> opens the Microsoft Store instead, try <code>py --version</code>, and use <code>py</code> wherever this guide says <code>python</code>.</div>
+  <div class="note"><b>Mac/Linux users</b>Type <code>python3</code> and <code>pip3</code> wherever this guide says <code>python</code> and <code>pip</code>, <i>until</i> you activate the virtual environment in Module 3. After that, plain <code>python</code> works.</div>
+  <label class="done"><input type="checkbox" data-id="0.2"> Done</label>
+
+  <h3><span class="step">0.3</span>Check Git</h3>
+<pre class="cmd"><code>git --version</code></pre>
+  <pre class="out"><code>git version 2.47.1</code></pre>
+  <p>Missing? Windows: install from <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a> (keep all default options; this also installs "Git Credential Manager", which logs you into GitHub). Mac: run <code>xcode-select --install</code>, or install from the same site.</p>
+  <label class="done"><input type="checkbox" data-id="0.3"> Done</label>
+
+  <h3><span class="step">0.4</span>Install VS Code (code editor)</h3>
+  <p>Download from <a href="https://code.visualstudio.com/" target="_blank">code.visualstudio.com</a>. Then open VS Code → Extensions (the four-squares icon on the left) → search <b>Python</b> → install the one by Microsoft.</p>
+  <div class="tip"><b>Tip</b>VS Code has a built-in terminal: menu <b>Terminal → New Terminal</b>. You can do this whole guide in it.</div>
+  <label class="done"><input type="checkbox" data-id="0.4"> Done</label>
+
+  <h3><span class="step">0.5</span>Check Ollama and your models</h3>
+  <p>Ollama runs AI models on your own computer. Make sure the Ollama app is running (look for the llama icon in your taskbar or menu bar), then:</p>
+<pre class="cmd"><code>ollama --version
+ollama list</code></pre>
+  <pre class="out"><code>NAME                       ID              SIZE      MODIFIED
+qwen2.5-coder:3b           f72c60cabf62    1.9 GB    3 days ago
+nomic-embed-text:latest    0a109f422b47    274 MB    3 days ago
+qwen2.5:1.5b               65ec06548149    986 MB    3 days ago
+qwen2.5:0.5b               a8b0c5157701    397 MB    3 days ago</code></pre>
+  <p>You already have everything this guide needs. If a model is missing (say, on another computer), download it with <code>ollama pull qwen2.5:1.5b</code> and <code>ollama pull nomic-embed-text</code>.</p>
+  <table>
+    <tr><th>Model</th><th>Role in this guide</th></tr>
+    <tr><td>qwen2.5:1.5b</td><td><b>Main chat model (the default in all the code).</b> Small (1.5 billion parameters, about 1 GB) and fast, and it supports <b>tool calling</b>, which the agent in Module 6 needs.</td></tr>
+    <tr><td>nomic-embed-text</td><td>The <b>embedding model</b>. It doesn't chat; it turns text into numbers that capture meaning. RAG needs it.</td></tr>
+    <tr><td>qwen2.5:0.5b</td><td>A tiny, very fast model. Good for quick experiments, but it makes more mistakes.</td></tr>
+    <tr><td>qwen2.5-coder:3b</td><td>Specialised for code, and bigger, so often smarter. Try it with the agent if 1.5b picks the wrong tools, or ask it to explain your Python code!</td></tr>
+  </table>
+  <p>Quick test. Chat in the terminal, then type <code>/bye</code> to exit:</p>
+<pre class="cmd"><code>ollama run qwen2.5:1.5b "Say hello in 5 words"</code></pre>
+  <p>Also open <a href="http://localhost:11434" target="_blank">http://localhost:11434</a> in your browser. It should say <b>"Ollama is running"</b>. That address is the <b>API</b> your Python code will talk to.</p>
+  <div class="tip"><b>Switching models</b>Every script reads the model name from the <code>CHAT_MODEL</code> environment variable (Module 3, Lesson 6 shows how), so you can try <code>qwen2.5:0.5b</code> or <code>qwen2.5-coder:3b</code> without editing any code.</div>
+  <label class="done"><input type="checkbox" data-id="0.5"> Done</label>
+
+  <h3><span class="step">0.6</span>Check Docker Desktop</h3>
+  <p>Start Docker Desktop and wait until it says "Engine running". Then:</p>
+<pre class="cmd"><code>docker --version
+docker run hello-world</code></pre>
+  <pre class="out"><code>Hello from Docker!
+This message shows that your installation appears to be working correctly.</code></pre>
+  <label class="done"><input type="checkbox" data-id="0.6"> Done</label>
+
+  <h3><span class="step">0.7</span>Create a free GitHub account</h3>
+  <p>Sign up at <a href="https://github.com/signup" target="_blank">github.com/signup</a> if you don't have an account. Remember your <b>username</b>; you'll use it in Module 2.</p>
+  <label class="done"><input type="checkbox" data-id="0.7"> Done</label>
+</section>
+
+<!-- ============================================================ MODULE 1 -->
+<section class="module" id="m1">
+  <h2>Module 1 · Words to know</h2>
+  <p class="goal">Goal: understand the vocabulary. Skim it now and come back whenever a word confuses you.</p>
+
+  <h3>AI and LLM terms</h3>
+  <table class="gl">
+    <tr><th>Term</th><th>Plain-English meaning</th></tr>
+    <tr><td>Artificial Intelligence (AI)</td><td>Computer programs that do tasks we normally think need human intelligence: understanding language, recognising images, making decisions.</td></tr>
+    <tr><td>Machine Learning (ML)</td><td>A way to build AI by letting a program <i>learn patterns from examples</i> instead of writing every rule by hand.</td></tr>
+    <tr><td>Model</td><td>The file that holds what was learned. You give it input and it gives you output. <code>qwen2.5:1.5b</code> is a model.</td></tr>
+    <tr><td>Training vs inference</td><td><b>Training</b> = teaching the model (huge, expensive, done by companies). <b>Inference</b> = using a trained model to get answers (what you do with Ollama).</td></tr>
+    <tr><td>LLM (Large Language Model)</td><td>A model trained on huge amounts of text to predict the next word. That simple skill lets it chat, summarise, translate and write code.</td></tr>
+    <tr><td>Parameters</td><td>The numbers inside a model that were adjusted during training. "1.5b" = 1.5 billion parameters. More parameters usually means smarter but slower and bigger.</td></tr>
+    <tr><td>Open-weight model</td><td>A model whose files you can download and run yourself, like Llama, Mistral or Qwen.</td></tr>
+    <tr><td>Quantization</td><td>Shrinking a model by storing its numbers with less precision, so it fits on a laptop. Ollama models are already quantized.</td></tr>
+    <tr><td>Token</td><td>A piece of text the model reads or writes, roughly ¾ of a word. "unbelievable" might be 3 tokens. Models count and limit things in tokens.</td></tr>
+    <tr><td>Context window</td><td>The most tokens the model can "see" at once: your prompt, history and its answer together. Anything outside it is forgotten.</td></tr>
+    <tr><td>Prompt</td><td>The text you send to the model. <b>Prompt engineering</b> = writing prompts that get better answers.</td></tr>
+    <tr><td>Roles: system / user / assistant</td><td><b>system</b> = behaviour instructions ("You are a café assistant"). <b>user</b> = the human's message. <b>assistant</b> = the model's reply. A <b>tool</b> role carries tool results.</td></tr>
+    <tr><td>Temperature</td><td>How random the output is. 0 = focused and repeatable (good for facts). Around 1 = creative and varied.</td></tr>
+    <tr><td>Streaming</td><td>Receiving the answer word by word as it's generated, instead of waiting for all of it.</td></tr>
+    <tr><td>Hallucination</td><td>When a model confidently makes something up. RAG reduces this by giving it real facts.</td></tr>
+    <tr><td>Embedding</td><td>A list of numbers (a <b>vector</b>) that represents the <i>meaning</i> of a text. Texts with similar meaning get similar numbers.</td></tr>
+    <tr><td>Vector</td><td>Just a list of numbers, like <code>[0.12, -0.5, 0.33, …]</code>. nomic-embed-text makes vectors of 768 numbers.</td></tr>
+    <tr><td>Cosine similarity</td><td>A score for how alike two vectors are. 1 = same meaning, 0 = unrelated. This is how we find relevant text.</td></tr>
+    <tr><td>Vector database</td><td>Storage built for saving vectors and quickly finding the most similar ones (e.g. Chroma, Qdrant, pgvector). We build a tiny one with a JSON file.</td></tr>
+    <tr><td>Chunking</td><td>Cutting long documents into small pieces (<b>chunks</b>) so we can find and send just the relevant parts. <b>Overlap</b> = chunks share a few words so ideas aren't cut in half.</td></tr>
+    <tr><td>Retrieval</td><td>Finding the chunks most relevant to a question. <b>Top-k</b> = how many to take (e.g. top 3).</td></tr>
+    <tr><td>RAG (Retrieval-Augmented Generation)</td><td><b>Retrieve</b> relevant facts → <b>augment</b> (add) them to the prompt → let the LLM <b>generate</b> an answer from them. It lets a model answer questions about <i>your</i> documents without retraining.</td></tr>
+    <tr><td>Grounding / citations</td><td>Making the answer rely only on the given sources, and showing which sources were used.</td></tr>
+    <tr><td>Fine-tuning</td><td>Training an existing model a bit more on your own examples to change its style or skills. RAG is usually easier for adding <i>knowledge</i>.</td></tr>
+    <tr><td>Tool calling (function calling)</td><td>The model replies "please run tool X with these arguments" instead of plain text. Your code runs it and sends back the result.</td></tr>
+    <tr><td>AI agent</td><td>An LLM in a loop that can decide which tools to use, look at the results, and keep going until the task is done.</td></tr>
+    <tr><td>API</td><td>Application Programming Interface: a defined way for programs to talk to each other, often over HTTP with JSON. Ollama has one at <code>localhost:11434</code>.</td></tr>
+    <tr><td>JSON</td><td>A text format for data: <code>{"name": "Asha", "age": 25}</code>. AI APIs send and receive JSON.</td></tr>
+  </table>
+
+  <h3>MCP terms</h3>
+  <table class="gl">
+    <tr><th>Term</th><th>Plain-English meaning</th></tr>
+    <tr><td>MCP (Model Context Protocol)</td><td>An open standard (like a "USB-C port for AI") that lets any AI app connect to any tool or data source in the same way. Write a tool once, use it from many AI apps.</td></tr>
+    <tr><td>MCP Host</td><td>The AI application the user works in, e.g. Claude Desktop, VS Code, or our <code>mcp_agent.py</code>.</td></tr>
+    <tr><td>MCP Client</td><td>The part inside the host that connects to one MCP server and speaks the protocol.</td></tr>
+    <tr><td>MCP Server</td><td>A program that offers capabilities: tools, resources and prompts. Ours is <code>mcp_server.py</code>.</td></tr>
+    <tr><td>Tool</td><td>A function the AI can call, e.g. <code>search_cafe_docs(question)</code>. It can <i>do</i> things.</td></tr>
+    <tr><td>Resource</td><td>Read-only data with an address (URI), e.g. <code>cafe://menu</code>. Like a file the AI can read.</td></tr>
+    <tr><td>Prompt (in MCP)</td><td>A reusable prompt template that the server offers.</td></tr>
+    <tr><td>Transport</td><td>How client and server exchange messages. <b>stdio</b> = the client starts the server and they talk through standard input/output (same computer). <b>Streamable HTTP</b> = over the network via a URL.</td></tr>
+    <tr><td>JSON-RPC</td><td>The message format MCP uses: JSON messages like "call method X with params Y" and "here is the result".</td></tr>
+    <tr><td>JSON Schema</td><td>A description of what arguments a tool accepts (names, types). MCP builds it from your Python type hints.</td></tr>
+  </table>
+
+  <h3>Git and GitHub terms</h3>
+  <table class="gl">
+    <tr><th>Term</th><th>Plain-English meaning</th></tr>
+    <tr><td>Git</td><td>A program on your laptop that tracks every change to your files, so you can go back in time and work with others.</td></tr>
+    <tr><td>GitHub</td><td>A website that stores Git projects online, for backup, sharing and teamwork.</td></tr>
+    <tr><td>Repository (repo)</td><td>A project folder tracked by Git, including its whole history.</td></tr>
+    <tr><td>Working directory</td><td>The files you see and edit right now.</td></tr>
+    <tr><td>Staging area</td><td>A "waiting room" for changes you've chosen to include in the next commit (<code>git add</code>).</td></tr>
+    <tr><td>Commit</td><td>A saved snapshot of your staged changes, with a message describing it.</td></tr>
+    <tr><td>Branch</td><td>A separate line of work. <code>main</code> is the default branch. You make a new branch to try something without touching main.</td></tr>
+    <tr><td>Remote / origin</td><td>A copy of the repo somewhere else (GitHub). <code>origin</code> is the usual name for it.</td></tr>
+    <tr><td>Clone</td><td>Download a repo from GitHub to your laptop, with its history.</td></tr>
+    <tr><td>Push / Pull</td><td><b>Push</b> = send your commits up to GitHub. <b>Pull</b> = bring new commits down from GitHub.</td></tr>
+    <tr><td>Merge</td><td>Combine the changes from one branch into another.</td></tr>
+    <tr><td>Pull Request (PR)</td><td>A GitHub page asking to merge a branch into main, where changes can be reviewed first.</td></tr>
+    <tr><td>Merge conflict</td><td>When two changes touch the same lines and Git needs you to choose which to keep.</td></tr>
+    <tr><td>.gitignore</td><td>A file listing things Git should NOT track (secrets, big generated files).</td></tr>
+  </table>
+
+  <h3>Docker terms</h3>
+  <table class="gl">
+    <tr><th>Term</th><th>Plain-English meaning</th></tr>
+    <tr><td>Docker</td><td>A tool that packages an app with everything it needs, so it runs the same on any computer ("works on my machine" solved).</td></tr>
+    <tr><td>Image</td><td>A read-only package (blueprint) of your app plus Python and libraries. Built from a Dockerfile.</td></tr>
+    <tr><td>Container</td><td>A running instance of an image, like a lightweight, isolated mini-computer. One image can start many containers.</td></tr>
+    <tr><td>Dockerfile</td><td>The text recipe for building an image, step by step.</td></tr>
+    <tr><td>Layer</td><td>Each Dockerfile step creates a layer. Docker caches layers to rebuild faster.</td></tr>
+    <tr><td>Registry / Docker Hub</td><td>An online store for images (like GitHub, but for images).</td></tr>
+    <tr><td>Tag</td><td>A name and version label for an image, e.g. <code>ai-learning-lab:1.0</code>.</td></tr>
+    <tr><td>Port mapping</td><td><code>-p 8000:8000</code> connects a port on your laptop to a port in the container.</td></tr>
+    <tr><td>Volume</td><td>A folder shared between your laptop and a container, so data survives and can be edited.</td></tr>
+    <tr><td>Environment variable</td><td>A setting passed in from outside, e.g. <code>OLLAMA_HOST</code>. Lets the same code run in different places.</td></tr>
+    <tr><td>Docker Compose</td><td>A YAML file plus a command (<code>docker compose up</code>) to run one or more containers with all their settings.</td></tr>
+    <tr><td>host.docker.internal</td><td>A special name that means "my laptop" when used from <i>inside</i> a container.</td></tr>
+  </table>
+
+  <h3>Python project terms</h3>
+  <table class="gl">
+    <tr><th>Term</th><th>Plain-English meaning</th></tr>
+    <tr><td>Module / package</td><td>A module is a <code>.py</code> file you can import. A package is a group of modules others share (e.g. <code>ollama</code>, <code>fastapi</code>).</td></tr>
+    <tr><td>pip</td><td>Python's tool for installing packages from the internet (PyPI).</td></tr>
+    <tr><td>Virtual environment (venv)</td><td>A private folder of packages for one project, so projects don't clash.</td></tr>
+    <tr><td>requirements.txt</td><td>A list of packages your project needs, so anyone can install them with one command.</td></tr>
+  </table>
+  <label class="done"><input type="checkbox" data-id="1.1"> I've read the glossary</label>
+</section>
+
+<!-- ============================================================ MODULE 2 -->
+<section class="module" id="m2">
+  <h2>Module 2 · Git and GitHub</h2>
+  <p class="goal">Goal: create your project on GitHub, download it to your laptop, and learn the save-and-upload cycle you'll use for the rest of the guide.</p>
+
+  <div class="flow">
+    <div class="box">Working directory<small>you edit files</small></div><div class="arrow">→</div>
+    <div class="box">Staging area<small>git add</small></div><div class="arrow">→</div>
+    <div class="box">Local repo<small>git commit</small></div><div class="arrow">→</div>
+    <div class="box alt">GitHub (origin)<small>git push</small></div>
+  </div>
+
+  <h3><span class="step">2.1</span>Tell Git who you are (one time only)</h3>
+<pre class="cmd"><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --list</code></pre>
+  <p>Use the same email as your GitHub account. This name and email get attached to every commit you make.</p>
+  <label class="done"><input type="checkbox" data-id="2.1"> Done</label>
+
+  <h3><span class="step">2.2</span>Create the repository on GitHub</h3>
+  <ol>
+    <li>Go to <a href="https://github.com/new" target="_blank">github.com/new</a> (or click <b>+</b> → <b>New repository</b> at top right).</li>
+    <li><b>Repository name:</b> <code>ai-learning-lab</code></li>
+    <li><b>Description:</b> My practice project for Python, RAG, MCP and Docker</li>
+    <li>Choose <b>Public</b> (others can see it) or <b>Private</b> (only you).</li>
+    <li>Tick <b>Add a README file</b>.</li>
+    <li>Click <b>Create repository</b>.</li>
+  </ol>
+  <label class="done"><input type="checkbox" data-id="2.2"> Done</label>
+
+  <h3><span class="step">2.3</span>Clone it to your laptop</h3>
+  <p>On your repo page, click the green <b>&lt;&gt; Code</b> button and copy the <b>HTTPS</b> URL. Then pick a place for your projects and clone. Replace <code>YOUR-USERNAME</code> with your GitHub username.</p>
+  <div class="os">
+    <div><div class="label">Windows</div><pre class="cmd"><code>cd $HOME\Documents
+git clone https://github.com/YOUR-USERNAME/ai-learning-lab.git
+cd ai-learning-lab
+dir</code></pre></div>
+    <div><div class="label">Mac / Linux</div><pre class="cmd"><code>cd ~/Documents
+git clone https://github.com/YOUR-USERNAME/ai-learning-lab.git
+cd ai-learning-lab
+ls -la</code></pre></div>
+  </div>
+  <p>You now have a folder <code>ai-learning-lab</code> containing <code>README.md</code> (and a hidden <code>.git</code> folder, where Git stores the history). Open it in VS Code: <b>File → Open Folder</b>, or type <code>code .</code></p>
+  <div class="warn"><b>From now on</b>Run every command in this guide from <b>inside the <code>ai-learning-lab</code> folder</b>. If a command can't find a file, check where you are with <code>pwd</code>.</div>
+  <label class="done"><input type="checkbox" data-id="2.3"> Done</label>
+
+  <h3><span class="step">2.4</span>Add a .gitignore file</h3>
+  <p>Create a new file in the project folder called exactly <code>.gitignore</code> (it starts with a dot) and paste this in:</p>
+  <div class="filebox"><div class="fname">.gitignore<em>create this file</em></div><pre class="code"><code># Files Git should NOT track
+
+# Virtual environment (big, and anyone can recreate it with pip install -r requirements.txt)
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Generated files (rebuilt by the code)
+index.json
+python_basics/notes.txt
+python_basics/summary.json
+
+# Secrets: NEVER commit passwords or API keys
+.env
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+</code></pre></div>
+  <label class="done"><input type="checkbox" data-id="2.4"> Done</label>
+
+  <h3><span class="step">2.5</span>Your first commit and push</h3>
+<pre class="cmd"><code>git status</code></pre>
+  <pre class="out"><code>On branch main
+Your branch is up to date with 'origin/main'.
+Untracked files:
+  .gitignore</code></pre>
+<pre class="cmd"><code>git add .gitignore
+git status
+git commit -m "Add .gitignore"
+git push</code></pre>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td>git status</td><td>Shows what has changed and what is staged. Run it often!</td></tr>
+    <tr><td>git add &lt;file&gt;</td><td>Puts a file in the staging area. <code>git add .</code> adds <i>everything</i> changed in this folder.</td></tr>
+    <tr><td>git commit -m "msg"</td><td>Saves a snapshot with a message. Write messages that say <i>what</i> changed and <i>why</i>.</td></tr>
+    <tr><td>git push</td><td>Uploads your commits to GitHub.</td></tr>
+  </table>
+  <div class="note"><b>Logging in the first time you push</b>
+  <b>Windows:</b> a browser window opens. Click <b>Sign in with your browser</b> and approve. Git Credential Manager remembers you after that.<br>
+  <b>Mac/Linux:</b> GitHub does <i>not</i> accept your account password here. The easiest way is the GitHub CLI: install it from <a href="https://cli.github.com/" target="_blank">cli.github.com</a> (Mac: <code>brew install gh</code>), run <code>gh auth login</code>, choose GitHub.com → HTTPS → "Login with a web browser". Then <code>git push</code> again.</div>
+  <p>Refresh your GitHub page; <code>.gitignore</code> is there.</p>
+  <label class="done"><input type="checkbox" data-id="2.5"> Done</label>
+
+  <h3><span class="step">2.6</span>Look at history and changes</h3>
+<pre class="cmd"><code>git log --oneline          <span class="c"># list of commits, newest first</span>
+git diff                   <span class="c"># changes you have NOT staged yet</span>
+git diff --staged          <span class="c"># changes you HAVE staged</span>
+git restore README.md      <span class="c"># throw away unsaved edits to a file (careful!)</span></code></pre>
+  <label class="done"><input type="checkbox" data-id="2.6"> Done</label>
+
+  <h3><span class="step">2.7</span>Branches and a Pull Request</h3>
+  <p>Professionals rarely change <code>main</code> directly. They make a branch, push it, and open a Pull Request. Practise once now:</p>
+<pre class="cmd"><code>git switch -c update-readme        <span class="c"># create a new branch and move to it</span>
+git branch                         <span class="c"># * shows which branch you are on</span></code></pre>
+  <p>Open <code>README.md</code> in VS Code, add a line such as <code>I am learning Python, RAG, MCP and Docker.</code>, and save. Then:</p>
+<pre class="cmd"><code>git add README.md
+git commit -m "Describe what this repo is for"
+git push -u origin update-readme   <span class="c"># -u links your branch to GitHub (only needed the first time)</span></code></pre>
+  <ol>
+    <li>On GitHub you'll see a yellow banner: <b>Compare &amp; pull request</b>. Click it.</li>
+    <li>Add a short description and click <b>Create pull request</b>.</li>
+    <li>Look at the <b>Files changed</b> tab. This is where teammates review code.</li>
+    <li>Click <b>Merge pull request</b> → <b>Confirm merge</b>. You can then delete the branch.</li>
+  </ol>
+  <p>Your <code>main</code> on GitHub now has the change, but your laptop doesn't yet. Bring it down:</p>
+<pre class="cmd"><code>git switch main
+git pull                           <span class="c"># download and merge new commits from GitHub</span>
+git log --oneline
+git branch -d update-readme        <span class="c"># delete the local branch (it's merged)</span></code></pre>
+  <label class="done"><input type="checkbox" data-id="2.7"> Done</label>
+
+  <div class="tip"><b>The habit for the rest of this guide</b>At the end of every module you'll see a <b>"Save to GitHub"</b> box. Always: <code>git status</code> → <code>git add</code> → <code>git commit -m "..."</code> → <code>git push</code>.</div>
+</section>
+
+<!-- ============================================================ MODULE 3 -->
+<section class="module" id="m3">
+  <h2>Module 3 · Python basics</h2>
+  <p class="goal">Goal: learn just enough Python to understand every line of the AI code that follows.</p>
+
+  <h3><span class="step">3.1</span>Create a virtual environment</h3>
+  <p>A <b>virtual environment</b> keeps this project's packages separate from everything else on your laptop. Run this inside <code>ai-learning-lab</code>:</p>
+  <div class="os">
+    <div><div class="label">Windows</div><pre class="cmd"><code>python -m venv .venv
+.venv\Scripts\Activate.ps1</code></pre></div>
+    <div><div class="label">Mac / Linux</div><pre class="cmd"><code>python3 -m venv .venv
+source .venv/bin/activate</code></pre></div>
+  </div>
+  <p>Your prompt now starts with <code>(.venv)</code>. That means it's active. Check it:</p>
+<pre class="cmd"><code>python --version
+pip --version</code></pre>
+  <div class="warn"><b>Windows error "running scripts is disabled on this system"?</b>Run this once, then try activating again:<br><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code></div>
+  <div class="note"><b>Remember</b>Activate the venv <b>every time you open a new terminal</b> for this project. To leave it, type <code>deactivate</code>. In VS Code, press <code>Ctrl+Shift+P</code> → "Python: Select Interpreter" → pick the one in <code>.venv</code>.</div>
+  <p>Notice <code>.venv/</code> is in your <code>.gitignore</code>. It's big and can always be recreated, so it never goes to GitHub.</p>
+  <label class="done"><input type="checkbox" data-id="3.1"> Done</label>
+
+  <h3><span class="step">3.2</span>Lesson 1: Variables and data types</h3>
+  <p>Create a folder <code>python_basics</code>, and inside it a file <code>01_variables.py</code>:</p>
+  <div class="filebox"><div class="fname">python_basics/01_variables.py<em>create this file</em></div><pre class="code"><code># Lesson 1: Variables, data types and printing
+# Run me with:  python python_basics/01_variables.py
+
+# A variable is a name that stores a value.
+name = "Asha"          # str   (text)
+age = 25               # int   (whole number)
+height = 5.4           # float (decimal number)
+is_learning = True     # bool  (True or False)
+nothing = None         # None  (no value yet)
+
+print("Hello", name)
+print(type(name), type(age), type(height), type(is_learning), type(nothing))
+
+# f-strings put variables inside text. Note the f before the quote.
+print(f"{name} is {age} years old and {height} feet tall.")
+
+# Maths
+a = 10
+b = 3
+print("a + b =", a + b)
+print("a - b =", a - b)
+print("a * b =", a * b)
+print("a / b =", a / b)     # normal division gives a float: 3.333...
+print("a // b =", a // b)   # whole-number division: 3
+print("a % b =", a % b)     # remainder: 1
+print("a ** b =", a ** b)   # power: 1000
+
+# Strings have handy built-in "methods" (functions attached to a value)
+sentence = "  Python is Fun  "
+print(sentence.strip())          # remove spaces at both ends
+print(sentence.lower())          # all lowercase
+print(sentence.upper())          # all uppercase
+print(sentence.replace("Fun", "Easy"))
+print(len(sentence))             # number of characters
+
+# Converting between types
+age_text = "30"
+age_number = int(age_text)       # "30" -&gt; 30
+print(age_number + 1)
+print(str(99) + " bottles")      # 99 -&gt; "99"
+
+# Getting input from the keyboard (uncomment the two lines below to try)
+# your_name = input("What is your name? ")
+# print(f"Nice to meet you, {your_name}!")
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/01_variables.py</code></pre>
+  <pre class="out"><code>Hello Asha
+&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt; &lt;class 'bool'&gt; &lt;class 'NoneType'&gt;
+Asha is 25 years old and 5.4 feet tall.
+a + b = 13
+...</code></pre>
+  <div class="why"><b>Key ideas</b>Lines starting with <code>#</code> are <b>comments</b>; Python ignores them. <code>=</code> stores a value. <code>print()</code> shows output. <b>f-strings</b> (<code>f"...{name}..."</code>) are how we build prompts later.</div>
+  <label class="done"><input type="checkbox" data-id="3.2"> Done</label>
+
+  <h3><span class="step">3.3</span>Lesson 2: Lists, dictionaries, if and loops</h3>
+  <div class="filebox"><div class="fname">python_basics/02_lists_dicts_loops.py<em>create this file</em></div><pre class="code"><code># Lesson 2: Lists, dictionaries, if/else and loops
+# Run me with:  python python_basics/02_lists_dicts_loops.py
+
+# ---------- LIST: an ordered collection, written with [ ] ----------
+fruits = ["apple", "banana", "mango"]
+print(fruits[0])        # first item  -&gt; apple   (counting starts at 0)
+print(fruits[-1])       # last item   -&gt; mango
+fruits.append("grape")  # add to the end
+print(fruits, "has", len(fruits), "items")
+print(fruits[1:3])      # a "slice": items 1 and 2 -&gt; ['banana', 'mango']
+
+# ---------- DICTIONARY: key -&gt; value pairs, written with { } ----------
+student = {"name": "Ravi", "age": 21, "city": "Pune"}
+print(student["name"])                 # look up by key
+student["age"] = 22                    # change a value
+student["course"] = "AI Basics"        # add a new key
+print(student)
+print(student.get("phone", "no phone"))  # .get() gives a default if key is missing
+
+# ---------- IF / ELIF / ELSE: make decisions ----------
+score = 72
+if score &gt;= 90:
+    print("Grade A")
+elif score &gt;= 70:
+    print("Grade B")
+else:
+    print("Keep practising")
+# Note: the 4-space indent is how Python knows which lines belong to the if.
+
+# ---------- FOR LOOP: repeat for each item ----------
+for fruit in fruits:
+    print("I like", fruit)
+
+for number in range(1, 6):     # 1, 2, 3, 4, 5  (stops before 6)
+    print(number, "squared is", number * number)
+
+for key, value in student.items():   # loop through a dictionary
+    print(f"{key} -&gt; {value}")
+
+# enumerate() gives you a counter too
+for position, fruit in enumerate(fruits, start=1):
+    print(position, fruit)
+
+# ---------- WHILE LOOP: repeat while something is true ----------
+count = 3
+while count &gt; 0:
+    print("Countdown:", count)
+    count = count - 1
+print("Lift off!")
+
+# ---------- LIST COMPREHENSION: build a list in one line ----------
+squares = [n * n for n in range(1, 6)]
+print(squares)                         # [1, 4, 9, 16, 25]
+long_fruits = [f for f in fruits if len(f) &gt; 5]
+print(long_fruits)                     # ['banana']
+
+# A list of dictionaries: you will see this shape a LOT in AI code
+messages = [
+    {"role": "system", "content": "You are helpful."},
+    {"role": "user", "content": "Hi!"},
+]
+for message in messages:
+    print(message["role"], "said:", message["content"])
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/02_lists_dicts_loops.py</code></pre>
+  <div class="why"><b>Why this matters for AI</b>A chat with an LLM is just a <b>list of dictionaries</b>: <code>[{"role": "user", "content": "Hi"}]</code>. API responses are dictionaries. You'll use <code>for</code> loops to process documents and chunks.</div>
+  <label class="done"><input type="checkbox" data-id="3.3"> Done</label>
+
+  <h3><span class="step">3.4</span>Lesson 3: Functions</h3>
+  <div class="filebox"><div class="fname">python_basics/03_functions.py<em>create this file</em></div><pre class="code"><code># Lesson 3: Functions
+# Run me with:  python python_basics/03_functions.py
+
+# A function is a reusable block of code. "def" defines it.
+def greet(name):
+    """Return a greeting. (This text in triple quotes is a 'docstring'.)"""
+    return f"Hello, {name}!"
+
+print(greet("Meera"))
+
+
+# Default values: used when you do not pass that argument
+def make_tea(sugar=1, milk=True):
+    milk_text = "with milk" if milk else "without milk"
+    return f"Tea {milk_text}, {sugar} spoon(s) of sugar"
+
+print(make_tea())
+print(make_tea(sugar=0, milk=False))   # "keyword arguments": name=value
+
+
+# Type hints (: str, -&gt; int) describe what goes in and out.
+# Python does not enforce them, but they make code easier to read.
+# MCP uses them to tell the AI what each tool expects!
+def add(a: int, b: int) -&gt; int:
+    return a + b
+
+print(add(2, 3))
+
+
+# A function can return more than one value (as a "tuple")
+def min_and_max(numbers: list[float]) -&gt; tuple[float, float]:
+    return min(numbers), max(numbers)
+
+low, high = min_and_max([4, 9, 1, 7])
+print("lowest:", low, "highest:", high)
+
+
+# Functions can call other functions
+def average(numbers: list[float]) -&gt; float:
+    return sum(numbers) / len(numbers)
+
+def report(numbers: list[float]) -&gt; str:
+    low, high = min_and_max(numbers)
+    return f"avg={average(numbers):.2f}, min={low}, max={high}"   # :.2f = 2 decimals
+
+print(report([70, 85, 90, 64]))
+
+
+# Variables made inside a function stay inside it ("scope")
+def demo_scope():
+    secret = 42
+    return secret
+
+print(demo_scope())
+# print(secret)  # &lt;- would fail: secret only exists inside demo_scope
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/03_functions.py</code></pre>
+  <div class="why"><b>Why this matters for AI</b>Every MCP tool is just a Python function. Its <b>name, docstring and type hints</b> are what the AI reads to decide when and how to call it.</div>
+  <label class="done"><input type="checkbox" data-id="3.4"> Done</label>
+
+  <h3><span class="step">3.5</span>Lesson 4: Files, CSV and JSON</h3>
+  <p>First create the sample data file <code>python_basics/students.csv</code>:</p>
+  <div class="filebox"><div class="fname">python_basics/students.csv<em>create this file</em></div><pre class="code"><code>name,subject,score
+Asha,Maths,88
+Ravi,Maths,72
+Meera,Science,95
+John,Science,61
+Fatima,Maths,79
+Arjun,Science,84
+</code></pre></div>
+  <p>Then <code>python_basics/04_files_json.py</code>:</p>
+  <div class="filebox"><div class="fname">python_basics/04_files_json.py<em>create this file</em></div><pre class="code"><code># Lesson 4: Reading and writing files (text, CSV, JSON)
+# Run me from the project folder with:  python python_basics/04_files_json.py
+
+import csv                 # "import" loads a module (a file of ready-made code)
+import json
+from pathlib import Path   # Path makes file paths work on Windows, Mac and Linux
+
+# Path(__file__).parent = the folder this script lives in
+HERE = Path(__file__).parent
+
+# ---------- Write and read a plain text file ----------
+notes_file = HERE / "notes.txt"
+with open(notes_file, "w", encoding="utf-8") as f:   # "w" = write (replaces the file)
+    f.write("Line one\n")                            # \n = new line
+    f.write("Line two\n")
+
+with open(notes_file, "r", encoding="utf-8") as f:   # "r" = read
+    text = f.read()
+print("notes.txt contains:\n" + text)
+# "with" closes the file for you automatically, even if an error happens.
+
+# ---------- Read a CSV file (comma separated values, like a mini spreadsheet) ----------
+students = []
+with open(HERE / "students.csv", "r", encoding="utf-8") as f:
+    reader = csv.DictReader(f)          # each row becomes a dictionary
+    for row in reader:
+        row["score"] = int(row["score"])  # CSV gives text, so convert to number
+        students.append(row)
+
+print("First student:", students[0])
+
+# Work with the data: average score per subject
+totals = {}   # subject -&gt; list of scores
+for s in students:
+    totals.setdefault(s["subject"], []).append(s["score"])
+
+summary = {}
+for subject, scores in totals.items():
+    summary[subject] = round(sum(scores) / len(scores), 1)
+print("Average by subject:", summary)
+
+# ---------- Write and read JSON (the format AI APIs use everywhere) ----------
+output_file = HERE / "summary.json"
+with open(output_file, "w", encoding="utf-8") as f:
+    json.dump(summary, f, indent=2)       # Python dict -&gt; JSON file
+print("Saved", output_file.name)
+
+with open(output_file, "r", encoding="utf-8") as f:
+    loaded = json.load(f)                 # JSON file -&gt; Python dict
+print("Loaded back:", loaded)
+
+# json.dumps / json.loads do the same with strings instead of files
+as_text = json.dumps({"model": "qwen2.5:1.5b", "stream": False})
+print("As JSON text:", as_text)
+print("Back to dict:", json.loads(as_text)["model"])
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/04_files_json.py</code></pre>
+  <pre class="out"><code>First student: {'name': 'Asha', 'subject': 'Maths', 'score': 88}
+Average by subject: {'Maths': 79.7, 'Science': 80.0}
+Saved summary.json
+Loaded back: {'Maths': 79.7, 'Science': 80.0}</code></pre>
+  <div class="why"><b>Why this matters for AI</b>RAG starts by <b>reading files</b>. We'll save our "vector database" as a <b>JSON</b> file. The files this script creates (<code>notes.txt</code>, <code>summary.json</code>) are listed in <code>.gitignore</code>, so run <code>git status</code> and notice they don't show up.</div>
+  <label class="done"><input type="checkbox" data-id="3.5"> Done</label>
+
+  <h3><span class="step">3.6</span>Lesson 5: Classes and errors</h3>
+  <div class="filebox"><div class="fname">python_basics/05_classes_errors.py<em>create this file</em></div><pre class="code"><code># Lesson 5: Classes (objects) and handling errors
+# Run me with:  python python_basics/05_classes_errors.py
+
+# A class is a blueprint. An object is one thing built from that blueprint.
+class BankAccount:
+    def __init__(self, owner: str, balance: float = 0):
+        # __init__ runs when you create an object. "self" means "this object".
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount: float):
+        self.balance += amount            # same as: self.balance = self.balance + amount
+
+    def withdraw(self, amount: float):
+        if amount &gt; self.balance:
+            # "raise" creates an error on purpose
+            raise ValueError(f"Not enough money: balance is {self.balance}")
+        self.balance -= amount
+
+    def __str__(self):
+        # Controls what print() shows for this object
+        return f"{self.owner}'s account: Rs {self.balance}"
+
+
+account = BankAccount("Asha", 1000)
+account.deposit(500)
+print(account)
+
+# try / except catches errors so your program does not crash
+try:
+    account.withdraw(5000)
+except ValueError as error:
+    print("Could not withdraw:", error)
+
+# Common errors you will meet
+try:
+    int("hello")
+except ValueError:
+    print("ValueError: 'hello' is not a number")
+
+try:
+    {"a": 1}["b"]
+except KeyError as missing:
+    print("KeyError: no key", missing)
+
+try:
+    open("file_that_does_not_exist.txt")
+except FileNotFoundError:
+    print("FileNotFoundError: check the file name and folder")
+
+# finally always runs, error or not
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("You cannot divide by zero")
+finally:
+    print("Done with the division test")
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/05_classes_errors.py</code></pre>
+  <div class="why"><b>Why this matters for AI</b>Libraries give you objects (e.g. <code>Client(...)</code>) with methods (<code>client.chat(...)</code>). And network calls can fail, so <code>try/except</code> keeps your app alive.</div>
+  <label class="done"><input type="checkbox" data-id="3.6"> Done</label>
+
+  <h3><span class="step">3.7</span>Lesson 6: Modules, environment variables and async</h3>
+  <div class="filebox"><div class="fname">python_basics/06_modules_async.py<em>create this file</em></div><pre class="code"><code># Lesson 6: Modules, environment variables and async (you'll need all three later)
+# Run me with:  python python_basics/06_modules_async.py
+
+import asyncio
+import os
+import random
+from datetime import datetime
+
+# ---------- Using modules from the "standard library" (comes with Python) ----------
+print("Now:", datetime.now().strftime("%Y-%m-%d %H:%M"))
+print("Random dice roll:", random.randint(1, 6))
+
+# ---------- Environment variables: settings that live OUTSIDE your code ----------
+# We use these to tell our app where Ollama is, without editing the code.
+# os.getenv(name, default) returns the default if the variable is not set.
+model = os.getenv("CHAT_MODEL", "qwen2.5:1.5b")
+print("Model to use:", model)
+# Try it:  Windows PowerShell:  $env:CHAT_MODEL="mistral"; python python_basics/06_modules_async.py
+#          Mac/Linux:           CHAT_MODEL=mistral python python_basics/06_modules_async.py
+
+
+# ---------- async / await: doing work while waiting ----------
+# Some code spends time WAITING (for a network reply, a model answer...).
+# "async def" makes a function that can pause at "await" and let other work run.
+# The MCP library is async, so you need to recognise this pattern.
+
+async def make_dish(name: str, seconds: float) -&gt; str:
+    print(f"  started {name}")
+    await asyncio.sleep(seconds)      # pretend we are waiting for something
+    print(f"  finished {name}")
+    return name
+
+async def main():
+    # gather() runs several waits at the same time
+    results = await asyncio.gather(
+        make_dish("rice", 2),
+        make_dish("dal", 1),
+        make_dish("chai", 0.5),
+    )
+    print("All ready:", results)
+
+# asyncio.run() starts the async world from normal code
+asyncio.run(main())   # takes about 2 seconds in total, not 3.5!
+
+
+# ---------- __name__ == "__main__" ----------
+# Code under this line runs only when you run THIS file directly,
+# not when another file imports it. You'll see it in rag.py.
+if __name__ == "__main__":
+    print("This file was run directly.")
+</code></pre></div>
+<pre class="cmd"><code>python python_basics/06_modules_async.py</code></pre>
+  <p>Now try changing the model name <b>without editing code</b>:</p>
+  <div class="os">
+    <div><div class="label">Windows (PowerShell)</div><pre class="cmd"><code>$env:CHAT_MODEL="qwen2.5:0.5b"
+python python_basics/06_modules_async.py
+Remove-Item Env:CHAT_MODEL      <span class="c"># unset it again</span></code></pre></div>
+    <div><div class="label">Mac / Linux</div><pre class="cmd"><code>CHAT_MODEL=qwen2.5:0.5b python python_basics/06_modules_async.py</code></pre></div>
+  </div>
+  <div class="why"><b>Why this matters</b><b>Environment variables</b> are how Docker tells our app where Ollama is. <b>async/await</b> is how the MCP library works.</div>
+  <label class="done"><input type="checkbox" data-id="3.7"> Done</label>
+
+  <h3><span class="step">3.8</span>Install the project's packages with pip</h3>
+  <p>Create <code>requirements.txt</code> in the project folder:</p>
+  <div class="filebox"><div class="fname">requirements.txt<em>create this file</em></div><pre class="code"><code>ollama&gt;=0.6,&lt;1
+mcp&gt;=2,&lt;3
+fastapi&gt;=0.115
+uvicorn&gt;=0.30
+</code></pre></div>
+<pre class="cmd"><code>pip install -r requirements.txt
+pip list</code></pre>
+  <table>
+    <tr><th>Package</th><th>Used for</th></tr>
+    <tr><td>ollama</td><td>Talking to Ollama from Python</td></tr>
+    <tr><td>mcp</td><td>The official Model Context Protocol library (version 2)</td></tr>
+    <tr><td>fastapi</td><td>Building a web API</td></tr>
+    <tr><td>uvicorn</td><td>The web server that runs the FastAPI app</td></tr>
+  </table>
+  <label class="done"><input type="checkbox" data-id="3.8"> Done</label>
+
+  <div class="ex"><h4>💾 Save to GitHub</h4>
+<pre class="cmd"><code>git status
+git add .
+git commit -m "Add Python basics lessons and requirements"
+git push</code></pre></div>
+
+  <div class="ex"><h4>🏋️ Practice</h4><ol>
+    <li>In lesson 2, add a dictionary for yourself and loop over its items.</li>
+    <li>Write a function <code>is_even(n: int) -&gt; bool</code> and test it with a few numbers.</li>
+    <li>Add 3 more students to <code>students.csv</code>, including a new subject "English", and run lesson 4 again.</li>
+    <li>Add a <code>transfer(other_account, amount)</code> method to <code>BankAccount</code>.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ MODULE 4 -->
+<section class="module" id="m4">
+  <h2>Module 4 · Talking to an LLM with Ollama</h2>
+  <p class="goal">Goal: send prompts to a local model from Python, and see how embeddings capture meaning.</p>
+
+  <div class="flow">
+    <div class="box">Your Python code<small>ollama package</small></div><div class="arrow">⇄</div>
+    <div class="box">HTTP + JSON<small>localhost:11434</small></div><div class="arrow">⇄</div>
+    <div class="box alt">Ollama<small>runs qwen2.5:1.5b</small></div>
+  </div>
+
+  <h3><span class="step">4.1</span>Chat with the model</h3>
+  <p>Create <code>ollama_chat.py</code> in the project folder (not inside <code>python_basics</code>):</p>
+  <div class="filebox"><div class="fname">ollama_chat.py<em>create this file</em></div><pre class="code"><code># Step 1 with AI: talk to a Large Language Model (LLM) running on YOUR laptop via Ollama.
+# Run me with:  python ollama_chat.py
+
+import os
+
+from ollama import Client
+
+# Where is Ollama running? On your laptop it is http://localhost:11434
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5:1.5b")
+
+client = Client(host=OLLAMA_HOST)
+
+# ---------- 1. One simple question ----------
+# A chat is a list of "messages". Each message has a role and some content.
+#   system    = instructions that set the AI's behaviour
+#   user      = what the human says
+#   assistant = what the AI said back
+response = client.chat(
+    model=CHAT_MODEL,
+    messages=[
+        {"role": "system", "content": "You are a friendly teacher. Answer in 2 short sentences."},
+        {"role": "user", "content": "What is a Large Language Model?"},
+    ],
+)
+print("Answer:", response["message"]["content"])
+
+# ---------- 2. Temperature: how creative/random the answer is ----------
+# 0 = focused and repeatable, 1+ = more creative and varied
+for temperature in [0.0, 1.2]:
+    response = client.chat(
+        model=CHAT_MODEL,
+        messages=[{"role": "user", "content": "Give me a name for a cafe. Only the name."}],
+        options={"temperature": temperature},
+    )
+    print(f"temperature={temperature}:", response["message"]["content"])
+
+# ---------- 3. Streaming: print words as they are generated ----------
+print("\nStreaming answer: ", end="")
+for chunk in client.chat(
+    model=CHAT_MODEL,
+    messages=[{"role": "user", "content": "Explain what a token is in one sentence."}],
+    stream=True,
+):
+    print(chunk["message"]["content"], end="", flush=True)
+print()
+
+# ---------- 4. A chatbot with memory ----------
+# The model itself remembers NOTHING between calls.
+# "Memory" = we send the whole conversation history every time.
+history = [{"role": "system", "content": "You are a helpful assistant. Keep answers short."}]
+print("\nChat with the model! Type 'quit' to stop.")
+while True:
+    user_text = input("You: ")
+    if user_text.strip().lower() == "quit":
+        break
+    history.append({"role": "user", "content": user_text})
+    response = client.chat(model=CHAT_MODEL, messages=history)
+    answer = response["message"]["content"]
+    history.append({"role": "assistant", "content": answer})
+    print("AI:", answer)
+</code></pre></div>
+<pre class="cmd"><code>python ollama_chat.py</code></pre>
+  <pre class="out"><code>Answer: A Large Language Model is an AI trained on huge amounts of text to predict the next word. This lets it answer questions, write and summarise.
+temperature=0.0: Brew Haven
+temperature=1.2: The Velvet Bean
+
+Streaming answer: A token is a small piece of text, like a word or part of a word, that a language model reads and writes.
+
+Chat with the model! Type 'quit' to stop.
+You: My name is Asha
+AI: Nice to meet you, Asha!
+You: What is my name?
+AI: Your name is Asha.
+You: quit</code></pre>
+  <div class="why"><b>What to notice</b>
+  1. The <b>system</b> message changes how the model behaves. Try "Answer like a pirate".<br>
+  2. Run it twice: temperature 0 gives the same name each time; 1.2 changes.<br>
+  3. The chatbot "remembers" your name only because we send the whole <code>history</code> list every time. Delete the <code>history.append(...)</code> lines and see it forget.</div>
+  <label class="done"><input type="checkbox" data-id="4.1"> Done</label>
+
+  <h3><span class="step">4.2</span>Embeddings: meaning as numbers</h3>
+  <div class="filebox"><div class="fname">ollama_embed.py<em>create this file</em></div><pre class="code"><code># Step 2 with AI: embeddings, meaning turned into numbers.
+# Run me with:  python ollama_embed.py
+
+import math
+import os
+
+from ollama import Client
+
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
+
+client = Client(host=OLLAMA_HOST)
+
+
+def embed(text: str) -&gt; list[float]:
+    """Turn text into a vector (a long list of numbers) that captures its meaning."""
+    response = client.embed(model=EMBED_MODEL, input=text)
+    return response["embeddings"][0]
+
+
+def cosine_similarity(a: list[float], b: list[float]) -&gt; float:
+    """How similar are two vectors? 1.0 = same direction (same meaning), near 0 = unrelated."""
+    dot = sum(x * y for x, y in zip(a, b))
+    length_a = math.sqrt(sum(x * x for x in a))
+    length_b = math.sqrt(sum(y * y for y in b))
+    return dot / (length_a * length_b)
+
+
+vector = embed("I love masala chai")
+print("An embedding is a list of", len(vector), "numbers. First 5:", vector[:5])
+
+# Compare one question with several sentences
+question = "What hot drinks do you have?"
+sentences = [
+    "We serve tea and coffee.",
+    "Our cafe opens at 7 in the morning.",
+    "Dogs are allowed outside.",
+    "Hot chocolate is made with Belgian chocolate.",
+]
+
+question_vector = embed(question)
+print(f"\nQuestion: {question}")
+for sentence in sentences:
+    score = cosine_similarity(question_vector, embed(sentence))
+    print(f"  {score:.3f}  {sentence}")
+print("\nHigher score = closer in meaning. Notice no words need to match exactly!")
+</code></pre></div>
+<pre class="cmd"><code>python ollama_embed.py</code></pre>
+  <pre class="out"><code>An embedding is a list of 768 numbers. First 5: [0.021, 0.047, -0.163, -0.012, 0.055]
+
+Question: What hot drinks do you have?
+  0.71  We serve tea and coffee.
+  0.48  Our cafe opens at 7 in the morning.
+  0.41  Dogs are allowed outside.
+  0.66  Hot chocolate is made with Belgian chocolate.</code></pre>
+  <div class="why"><b>The big idea</b>"What hot drinks do you have?" and "We serve tea and coffee." share <i>no important words</i>, yet they score highest because their <b>meanings</b> are close. This is called <b>semantic search</b>, and it's the "R" in RAG.</div>
+  <label class="done"><input type="checkbox" data-id="4.2"> Done</label>
+
+  <div class="ex"><h4>💾 Save to GitHub</h4>
+<pre class="cmd"><code>git add ollama_chat.py ollama_embed.py
+git commit -m "Chat and embeddings with Ollama"
+git push</code></pre></div>
+  <div class="ex"><h4>🏋️ Practice</h4><ol>
+    <li>Change the system prompt so the chatbot only answers in Hindi (or any language you like).</li>
+    <li>Add your own sentences to the <code>sentences</code> list. Can you find two that score above 0.8?</li>
+    <li>Run the chat with your other models (<code>CHAT_MODEL=qwen2.5:0.5b</code>, then <code>CHAT_MODEL=qwen2.5-coder:3b</code>). Compare speed and answer quality.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ MODULE 5 -->
+<section class="module" id="m5">
+  <h2>Module 5 · RAG from scratch</h2>
+  <p class="goal">Goal: build an assistant that answers questions about <i>your</i> documents. Here the documents belong to an imaginary "Sunrise Cafe".</p>
+
+  <div class="why"><b>The problem RAG solves</b>Ask qwen2.5 "How much is masala chai at Sunrise Cafe?" and it will guess (hallucinate), because it has never seen our café. RAG finds the right facts and puts them into the prompt, so the model answers from <b>real data</b>.</div>
+
+  <h4>Indexing (done once)</h4>
+  <div class="flow">
+    <div class="box">1. Load<small>read .txt files</small></div><div class="arrow">→</div>
+    <div class="box">2. Chunk<small>60 words each</small></div><div class="arrow">→</div>
+    <div class="box">3. Embed<small>nomic-embed-text</small></div><div class="arrow">→</div>
+    <div class="box alt">4. Store<small>index.json</small></div>
+  </div>
+  <h4>Answering (every question)</h4>
+  <div class="flow">
+    <div class="box">5. Embed question</div><div class="arrow">→</div>
+    <div class="box">6. Retrieve<small>top 3 by cosine</small></div><div class="arrow">→</div>
+    <div class="box">7. Augment<small>context + question</small></div><div class="arrow">→</div>
+    <div class="box alt">8. Generate<small>qwen2.5 answers</small></div>
+  </div>
+
+  <h3><span class="step">5.1</span>Create the sample data</h3>
+  <p>Make a folder called <code>data</code> in the project and create these four files in it. This is your <b>knowledge base</b>.</p>
+  <div class="filebox"><div class="fname">data/menu.txt<em>create this file</em></div><pre class="code"><code>Sunrise Cafe Menu
+
+Hot drinks
+Masala Chai costs Rs 60. It is brewed with fresh ginger, cardamom and cloves.
+Filter Coffee costs Rs 80. It is South Indian style coffee made with chicory and served in a steel tumbler.
+Hot Chocolate costs Rs 140 and is made with dark Belgian chocolate.
+Green Tea costs Rs 70 and is served without milk or sugar.
+
+Cold drinks
+Cold Coffee costs Rs 150 and is blended with vanilla ice cream.
+Fresh Lime Soda costs Rs 90 and can be sweet, salted or mixed.
+Mango Lassi costs Rs 120. It is only available from April to July, during mango season.
+
+Food
+Veg Sandwich costs Rs 110. It has cucumber, tomato, potato and green chutney.
+Paneer Tikka Wrap costs Rs 180 and is our best selling item.
+Masala Maggi costs Rs 90.
+Chocolate Brownie costs Rs 100. It can be served warm with ice cream for an extra Rs 40.
+
+Dietary information
+All food items are vegetarian.
+Vegan options are the Green Tea, Fresh Lime Soda and the Veg Sandwich without butter.
+The Chocolate Brownie contains nuts and gluten.
+Oat milk can be added to any coffee for an extra Rs 30.
+</code></pre></div>
+  <div class="filebox"><div class="fname">data/hours_and_location.txt<em>create this file</em></div><pre class="code"><code>Sunrise Cafe Opening Hours and Location
+
+Opening hours
+Monday to Friday: 7:00 AM to 10:00 PM.
+Saturday and Sunday: 8:00 AM to 11:00 PM.
+The cafe is closed on 1 January and on Diwali day.
+The kitchen stops taking food orders 30 minutes before closing time. Drinks are served until closing.
+
+Location
+Sunrise Cafe is at 12 Lake View Road, Greenfield, next to the city library.
+The nearest metro station is Greenfield Central, a 5 minute walk away.
+Free parking is available for 10 cars behind the building.
+
+Contact
+Phone: 98765 43210
+Email: hello@sunrisecafe.example
+</code></pre></div>
+  <div class="filebox"><div class="fname">data/policies.txt<em>create this file</em></div><pre class="code"><code>Sunrise Cafe Policies
+
+Wi-Fi
+Free Wi-Fi is available for customers. The network name is SunriseGuest and the password is printed on your bill.
+Wi-Fi sessions last 2 hours and can be renewed at the counter.
+
+Laptops and working
+Laptops are welcome on weekdays. On weekends, laptop use is limited to 2 hours when the cafe is busy.
+Power sockets are available at the long table near the window.
+
+Pets
+Dogs are welcome in the outdoor seating area. Pets are not allowed inside the cafe.
+We give a free bowl of water to every dog.
+
+Payment
+We accept cash, UPI, and all major debit and credit cards.
+We do not accept cheques.
+
+Refunds
+If you are not happy with your order, tell us within 15 minutes and we will replace it or refund you.
+
+Table booking
+Tables for groups of 6 or more people can be booked by phone at least one day in advance.
+Smaller groups are served on a first come, first served basis.
+</code></pre></div>
+  <div class="filebox"><div class="fname">data/loyalty_program.txt<em>create this file</em></div><pre class="code"><code>Sunrise Cafe Loyalty Program: Sunrise Stars
+
+How to join
+Joining Sunrise Stars is free. Give your phone number at the counter when you pay.
+
+Earning stars
+You earn 1 star for every Rs 100 you spend.
+On your birthday you get 5 bonus stars, as long as you visit within 7 days of your birthday.
+
+Using stars
+10 stars can be exchanged for any free hot drink.
+25 stars can be exchanged for any free food item.
+Stars expire 12 months after you earn them.
+
+Student discount
+Students get 10 percent off every order from Monday to Thursday when they show a valid college ID card.
+The student discount cannot be combined with free items bought with stars.
+</code></pre></div>
+  <label class="done"><input type="checkbox" data-id="5.1"> Done</label>
+
+  <h3><span class="step">5.2</span>Write rag.py</h3>
+  <p>Read it top to bottom. Each numbered part matches a box in the diagram above.</p>
+  <div class="filebox"><div class="fname">rag.py<em>create this file</em></div><pre class="code"><code># RAG = Retrieval-Augmented Generation, built from scratch.
+#
+#  INDEXING (done once)                 ASKING (every question)
+#  1. load documents                    5. embed the question
+#  2. split them into chunks            6. find the most similar chunks (retrieval)
+#  3. embed each chunk                  7. put those chunks in the prompt (augmentation)
+#  4. save chunks + vectors (index)     8. let the LLM answer (generation)
+#
+# Run me with:  python rag.py
+
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+from ollama import Client
+
+# ---------- Settings (can be changed with environment variables) ----------
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5:1.5b")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
+
+PROJECT_FOLDER = Path(__file__).parent
+DATA_FOLDER = PROJECT_FOLDER / "data"
+INDEX_FILE = PROJECT_FOLDER / "index.json"
+
+CHUNK_SIZE = 60   # words per chunk
+OVERLAP = 15      # words shared between neighbouring chunks, so no idea is cut in half
+TOP_K = 3         # how many chunks to give the LLM
+
+client = Client(host=OLLAMA_HOST)
+
+
+def log(message: str):
+    # We print progress messages to "stderr" (the error/log channel) instead of the normal
+    # output. Reason: our MCP server talks to its client over normal output (stdout),
+    # and stray prints there would confuse it.
+    print(message, file=sys.stderr)
+
+
+# ---------- 1. Load documents ----------
+def load_documents() -&gt; list[dict]:
+    documents = []
+    for file in sorted(DATA_FOLDER.glob("*.txt")):
+        text = file.read_text(encoding="utf-8")
+        documents.append({"source": file.name, "text": text})
+    log(f"Loaded {len(documents)} documents from {DATA_FOLDER.name}/")
+    return documents
+
+
+# ---------- 2. Split into chunks ----------
+def split_into_chunks(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = OVERLAP) -&gt; list[str]:
+    words = text.split()
+    chunks = []
+    step = chunk_size - overlap
+    for start in range(0, len(words), step):
+        chunk_words = words[start:start + chunk_size]
+        chunks.append(" ".join(chunk_words))
+        if start + chunk_size &gt;= len(words):
+            break
+    return chunks
+
+
+# ---------- 3. Embed ----------
+def embed(text: str) -&gt; list[float]:
+    response = client.embed(model=EMBED_MODEL, input=text)
+    return response["embeddings"][0]
+
+
+# ---------- 4. Build and save the index (our tiny "vector database") ----------
+def build_index() -&gt; list[dict]:
+    index = []
+    for doc in load_documents():
+        for number, chunk in enumerate(split_into_chunks(doc["text"])):
+            index.append({
+                "id": f"{doc['source']}#{number}",
+                "source": doc["source"],
+                "text": chunk,
+                "vector": embed(chunk),
+            })
+    INDEX_FILE.write_text(json.dumps(index), encoding="utf-8")
+    log(f"Saved {len(index)} chunks to {INDEX_FILE.name}")
+    return index
+
+
+def load_index() -&gt; list[dict]:
+    if not INDEX_FILE.exists():
+        log("No index found, building it now...")
+        return build_index()
+    return json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+
+
+# ---------- 5 + 6. Retrieval: find the chunks closest in meaning ----------
+def cosine_similarity(a: list[float], b: list[float]) -&gt; float:
+    dot = sum(x * y for x, y in zip(a, b))
+    length_a = math.sqrt(sum(x * x for x in a))
+    length_b = math.sqrt(sum(y * y for y in b))
+    return dot / (length_a * length_b)
+
+
+def search(question: str, top_k: int = TOP_K) -&gt; list[dict]:
+    index = load_index()
+    question_vector = embed(question)
+    scored = []
+    for item in index:
+        score = cosine_similarity(question_vector, item["vector"])
+        scored.append({"id": item["id"], "source": item["source"],
+                       "text": item["text"], "score": round(score, 3)})
+    scored.sort(key=lambda item: item["score"], reverse=True)   # best first
+    return scored[:top_k]
+
+
+# ---------- 7 + 8. Augment the prompt and generate the answer ----------
+def answer(question: str) -&gt; dict:
+    results = search(question)
+    context = "\n\n".join(f"[{r['source']}] {r['text']}" for r in results)
+
+    prompt = f"""Answer the question using ONLY the context below.
+If the answer is not in the context, say "I don't know based on the cafe documents."
+
+Context:
+{context}
+
+Question: {question}"""
+
+    response = client.chat(
+        model=CHAT_MODEL,
+        messages=[
+            {"role": "system", "content": "You are the helpful assistant of Sunrise Cafe."},
+            {"role": "user", "content": prompt},
+        ],
+        options={"temperature": 0},   # facts, not creativity
+    )
+    return {
+        "question": question,
+        "answer": response["message"]["content"],
+        "sources": [{"id": r["id"], "score": r["score"]} for r in results],
+    }
+
+
+if __name__ == "__main__":
+    build_index()   # rebuild every time you run this file, so edits to data/ are picked up
+    print("\nAsk about Sunrise Cafe (type 'quit' to stop).")
+    print("Try: How much is masala chai? | Can I bring my dog? | What is the capital of France?\n")
+    while True:
+        question = input("Question: ")
+        if question.strip().lower() == "quit":
+            break
+        print("\nTop matching chunks:")
+        for r in search(question):
+            print(f"  {r['score']}  {r['id']}: {r['text'][:70]}...")
+        result = answer(question)
+        print("\nAnswer:", result["answer"], "\n")
+</code></pre></div>
+  <label class="done"><input type="checkbox" data-id="5.2"> Done</label>
+
+  <h3><span class="step">5.3</span>Run it and ask questions</h3>
+<pre class="cmd"><code>python rag.py</code></pre>
+  <pre class="out"><code>Loaded 4 documents from data/
+Saved 14 chunks to index.json
+
+Ask about Sunrise Cafe (type 'quit' to stop).
+Question: How much is masala chai?
+
+Top matching chunks:
+  0.741  menu.txt#0: Sunrise Cafe Menu Hot drinks Masala Chai costs Rs 60. It is brewed ...
+  0.612  menu.txt#1: is made with dark Belgian chocolate. Green Tea costs Rs 70 and is ...
+  0.574  menu.txt#3: Rs 90. Chocolate Brownie costs Rs 100. It can be served warm with ...
+
+Answer: Masala Chai costs Rs 60. It is brewed with fresh ginger, cardamom and cloves.
+
+Question: What is the capital of France?
+Answer: I don't know based on the cafe documents.</code></pre>
+  <p>Good questions to try:</p>
+  <ul>
+    <li><i>Can I bring my dog inside?</i> (tests the policies document)</li>
+    <li><i>What time does the kitchen stop on Saturday?</i> (the answer needs two facts combined)</li>
+    <li><i>What vegan options are there?</i></li>
+    <li><i>How many stars do I need for a free sandwich?</i></li>
+    <li><i>Is mango lassi available in December?</i></li>
+  </ul>
+  <div class="why"><b>What to notice</b>
+  <b>Scores:</b> the right chunk is usually at the top. That's retrieval working.<br>
+  <b>"I don't know":</b> because the prompt says "use ONLY the context", the model refuses to answer outside questions instead of hallucinating. That's <b>grounding</b>.<br>
+  <b>index.json:</b> open it. It's just chunks of text with 768 numbers each. That's your vector database. It's in <code>.gitignore</code> because the code can always rebuild it.</div>
+  <label class="done"><input type="checkbox" data-id="5.3"> Done</label>
+
+  <h3><span class="step">5.4</span>Experiment: see how settings change results</h3>
+  <table>
+    <tr><th>Try this</th><th>What you'll learn</th></tr>
+    <tr><td>CHUNK_SIZE = 15</td><td>Chunks too small lose context; answers get worse.</td></tr>
+    <tr><td>CHUNK_SIZE = 400</td><td>One huge chunk per file; retrieval is less precise, and the prompt gets longer.</td></tr>
+    <tr><td>TOP_K = 1</td><td>Questions that need facts from two places start failing.</td></tr>
+    <tr><td>Remove "ONLY" from the prompt</td><td>The model starts mixing in its own (possibly wrong) knowledge.</td></tr>
+    <tr><td>Add <code>data/events.txt</code></td><td>Write about a Friday music night, run again, and ask about it. New knowledge, no retraining!</td></tr>
+  </table>
+  <label class="done"><input type="checkbox" data-id="5.4"> Done</label>
+
+  <div class="ex"><h4>💾 Save to GitHub (using a branch, like a pro)</h4>
+<pre class="cmd"><code>git switch -c add-rag
+git add data rag.py
+git commit -m "Add RAG over Sunrise Cafe documents"
+git push -u origin add-rag</code></pre>
+  <p>On GitHub: <b>Compare &amp; pull request</b> → <b>Create pull request</b> → <b>Merge</b>. Then on your laptop:</p>
+<pre class="cmd"><code>git switch main
+git pull</code></pre></div>
+  <div class="ex"><h4>🏋️ Practice</h4><ol>
+    <li>Make <code>answer()</code> also return the full text of the sources, and print them under the answer.</li>
+    <li>Add a minimum score: ignore chunks scoring below 0.5. What happens with off-topic questions?</li>
+    <li>Replace the café documents with your own notes (a college syllabus, a recipe collection) and ask questions about them.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ MODULE 6 -->
+<section class="module" id="m6">
+  <h2>Module 6 · MCP: tools for AI, and an agent</h2>
+  <p class="goal">Goal: share your café tools through the Model Context Protocol, call them from a client, then let the AI decide which tool to call.</p>
+
+  <div class="flow">
+    <div class="box alt">MCP Host<small>mcp_agent.py / Claude Desktop / VS Code</small></div><div class="arrow">→</div>
+    <div class="box">MCP Client<small>inside the host</small></div><div class="arrow">⇄<br><small style="font-size:11px">JSON-RPC over stdio or HTTP</small></div>
+    <div class="box">MCP Server<small>mcp_server.py</small></div><div class="arrow">→</div>
+    <div class="box">Tools · Resources · Prompts<small>add, search_cafe_docs, cafe://menu…</small></div>
+  </div>
+  <div class="why"><b>Why MCP?</b>Before MCP, every AI app needed custom code for every tool. With MCP you write the server <b>once</b>, and any MCP-compatible app can discover and use it.</div>
+
+  <h3><span class="step">6.1</span>Build the MCP server</h3>
+  <div class="filebox"><div class="fname">mcp_server.py<em>create this file</em></div><pre class="code"><code># An MCP SERVER: it offers "tools", "resources" and "prompts" that any MCP client
+# (our own client, an AI agent, Claude Desktop, VS Code...) can discover and use.
+#
+# Run me through the client:  python mcp_client.py
+# (A stdio MCP server is started BY the client, so running it alone just waits silently.)
+
+import sys
+
+from mcp.server.mcpserver import MCPServer
+
+import rag   # reuse the RAG code we already wrote
+
+server = MCPServer("sunrise-cafe", log_level="WARNING")   # WARNING = show only problems, not every request
+
+
+# ---------- TOOLS: functions the AI can call ----------
+# The function name, the docstring and the type hints are sent to the AI,
+# so it knows WHAT the tool does and WHAT arguments to give. Write them clearly!
+
+@server.tool()
+def add(a: int, b: int) -&gt; int:
+    """Add two whole numbers and return the result."""
+    return a + b
+
+
+@server.tool()
+def stars_for_amount(amount_spent: float) -&gt; int:
+    """Calculate how many Sunrise Stars loyalty stars a customer earns for an amount in rupees."""
+    return int(amount_spent // 100)    # 1 star for every Rs 100
+
+
+@server.tool()
+def search_cafe_docs(question: str) -&gt; str:
+    """Search the Sunrise Cafe documents (menu, hours, policies, loyalty program)
+    and return the most relevant text. Use this for any question about the cafe."""
+    results = rag.search(question)
+    return "\n\n".join(f"[{r['source']}] {r['text']}" for r in results)
+
+
+# ---------- RESOURCES: read-only data, addressed by a URI (like a web address) ----------
+@server.resource("cafe://menu")
+def menu() -&gt; str:
+    """The full Sunrise Cafe menu."""
+    return (rag.DATA_FOLDER / "menu.txt").read_text(encoding="utf-8")
+
+
+# ---------- PROMPTS: reusable prompt templates ----------
+@server.prompt()
+def cafe_helper(question: str) -&gt; str:
+    """A ready-made prompt for answering a customer question politely."""
+    return f"You are a polite Sunrise Cafe waiter. Use the search_cafe_docs tool, then answer: {question}"
+
+
+if __name__ == "__main__":
+    # "stdio" = talk through standard input/output (the client starts us as a sub-process).
+    # Run "python mcp_server.py http" to serve over HTTP at http://localhost:8001/mcp instead.
+    if len(sys.argv) &gt; 1 and sys.argv[1] == "http":
+        server.run(transport="streamable-http", host="0.0.0.0", port=8001)
+    else:
+        server.run()
+</code></pre></div>
+  <div class="warn"><b>Golden rule for stdio servers</b>Never <code>print()</code> inside a stdio MCP server. Normal output (stdout) <i>is</i> the communication channel, and stray text breaks it. That's why <code>rag.py</code> sends its messages through <code>log()</code>, which writes to <i>stderr</i>.</div>
+  <label class="done"><input type="checkbox" data-id="6.1"> Done</label>
+
+  <h3><span class="step">6.2</span>Build an MCP client and call the tools yourself</h3>
+  <div class="filebox"><div class="fname">mcp_client.py<em>create this file</em></div><pre class="code"><code># An MCP CLIENT: it starts our MCP server, asks what it offers, and uses it.
+# No AI here yet, just us calling the tools ourselves, to see how MCP works.
+# Run me with:  python mcp_client.py
+
+import asyncio
+import sys
+
+from mcp import Client, StdioServerParameters
+
+# How to start the server: "python mcp_server.py"
+# sys.executable = the exact Python you are using (the one inside your venv)
+SERVER = StdioServerParameters(command=sys.executable, args=["mcp_server.py"])
+
+
+async def main():
+    async with Client(SERVER) as client:   # starts the server and connects ("handshake")
+
+        # 1. DISCOVER: what tools does the server have?
+        tools = await client.list_tools()
+        print("Tools offered by the server:")
+        for tool in tools.tools:
+            print(f"  - {tool.name}: {tool.description.splitlines()[0]}")
+            print(f"      arguments: {tool.input_schema['properties']}")
+
+        # 2. CALL tools with arguments
+        result = await client.call_tool("add", {"a": 7, "b": 5})
+        print("\nadd(7, 5) =", result.content[0].text)
+
+        result = await client.call_tool("stars_for_amount", {"amount_spent": 450})
+        print("stars_for_amount(450) =", result.content[0].text)
+
+        result = await client.call_tool("search_cafe_docs", {"question": "Are pets allowed?"})
+        print("\nsearch_cafe_docs('Are pets allowed?') returned:\n", result.content[0].text[:300], "...")
+
+        # 3. READ a resource
+        resource = await client.read_resource("cafe://menu")
+        print("\nFirst line of resource cafe://menu:", resource.contents[0].text.splitlines()[0])
+
+        # 4. GET a prompt template
+        prompt = await client.get_prompt("cafe_helper", {"question": "Do you have vegan food?"})
+        print("\nPrompt 'cafe_helper' gives:", prompt.messages[0].content.text)
+
+
+asyncio.run(main())
+</code></pre></div>
+<pre class="cmd"><code>python mcp_client.py</code></pre>
+  <pre class="out"><code>Tools offered by the server:
+  - add: Add two whole numbers and return the result.
+      arguments: {'a': {'title': 'A', 'type': 'integer'}, 'b': {'title': 'B', 'type': 'integer'}}
+  - stars_for_amount: Calculate how many Sunrise Stars loyalty stars a customer earns for an amount in rupees.
+      arguments: {'amount_spent': {'title': 'Amount Spent', 'type': 'number'}}
+  - search_cafe_docs: Search the Sunrise Cafe documents (menu, hours, policies, loyalty program)
+      arguments: {'question': {'title': 'Question', 'type': 'string'}}
+
+add(7, 5) = 12
+stars_for_amount(450) = 4
+
+search_cafe_docs('Are pets allowed?') returned:
+ [policies.txt] ... Pets Dogs are welcome in the outdoor seating area. Pets are not allowed inside the cafe. ...
+
+First line of resource cafe://menu: Sunrise Cafe Menu
+
+Prompt 'cafe_helper' gives: You are a polite Sunrise Cafe waiter. Use the search_cafe_docs tool, then answer: Do you have vegan food?</code></pre>
+  <div class="why"><b>What to notice</b>The client never imported <code>mcp_server.py</code>. It <b>discovered</b> the tools by asking the server. The argument types (integer, number, string) came straight from your Python <b>type hints</b>, turned into JSON Schema.</div>
+  <label class="done"><input type="checkbox" data-id="6.2"> Done</label>
+
+  <h3><span class="step">6.3</span>Build an AI agent that chooses tools itself</h3>
+  <p>Now the LLM decides. We give qwen2.5 the list of MCP tools. When it needs one, it replies with a <b>tool call</b> instead of text. We run that tool through MCP and hand back the result.</p>
+  <div class="flow">
+    <div class="box">Your question</div><div class="arrow">→</div>
+    <div class="box alt">LLM<small>"call stars_for_amount(450)"</small></div><div class="arrow">→</div>
+    <div class="box">MCP server runs it<small>returns 4</small></div><div class="arrow">→</div>
+    <div class="box alt">LLM<small>"You earn 4 stars"</small></div>
+  </div>
+  <div class="filebox"><div class="fname">mcp_agent.py<em>create this file</em></div><pre class="code"><code># An AI AGENT = an LLM that can decide to use TOOLS, in a loop, until it can answer.
+# Here the tools come from our MCP server, and the "brain" is qwen2.5:1.5b in Ollama.
+#
+#   You ask  -&gt;  LLM sees question + tool list  -&gt;  LLM asks for a tool call
+#            -&gt;  we run the tool via MCP  -&gt;  give the result back to the LLM  -&gt;  final answer
+#
+# Run me with:  python mcp_agent.py
+
+import asyncio
+import os
+import sys
+
+from mcp import Client, StdioServerParameters
+from ollama import Client as OllamaClient
+
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5:1.5b")   # this model supports tool calling
+
+SERVER = StdioServerParameters(command=sys.executable, args=["mcp_server.py"])
+ollama = OllamaClient(host=OLLAMA_HOST)
+
+
+def mcp_tool_to_ollama(tool) -&gt; dict:
+    """Translate an MCP tool description into the format Ollama expects."""
+    return {
+        "type": "function",
+        "function": {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters": tool.input_schema,   # a JSON Schema describing the arguments
+        },
+    }
+
+
+async def ask_agent(mcp: Client, tools: list[dict], question: str) -&gt; str:
+    messages = [
+        {"role": "system", "content": "You are the Sunrise Cafe assistant. "
+                                      "Use the tools to find facts. Answer briefly."},
+        {"role": "user", "content": question},
+    ]
+
+    for step in range(5):   # safety limit: at most 5 rounds of tool use
+        response = ollama.chat(model=CHAT_MODEL, messages=messages, tools=tools)
+        message = response["message"]
+        messages.append(message)
+
+        if not message.get("tool_calls"):        # no tool needed -&gt; this is the final answer
+            return message["content"]
+
+        for call in message["tool_calls"]:
+            name = call["function"]["name"]
+            arguments = call["function"]["arguments"]
+            print(f"   [agent] calling tool {name} with {arguments}")
+            result = await mcp.call_tool(name, arguments)
+            tool_output = result.content[0].text
+            messages.append({"role": "tool", "tool_name": name, "content": tool_output})
+
+    return "Sorry, I could not finish in 5 steps."
+
+
+async def main():
+    async with Client(SERVER) as mcp:
+        mcp_tools = await mcp.list_tools()
+        tools = [mcp_tool_to_ollama(t) for t in mcp_tools.tools]
+        print("Agent ready with tools:", [t["function"]["name"] for t in tools])
+        print("Try: How many stars do I get for Rs 450? | When do you close on Sunday? | What is 15 + 27?")
+        print("Type 'quit' to stop.\n")
+
+        while True:
+            question = input("You: ")
+            if question.strip().lower() == "quit":
+                break
+            print("Agent:", await ask_agent(mcp, tools, question), "\n")
+
+
+asyncio.run(main())
+</code></pre></div>
+<pre class="cmd"><code>python mcp_agent.py</code></pre>
+  <pre class="out"><code>Agent ready with tools: ['add', 'stars_for_amount', 'search_cafe_docs']
+You: How many stars do I get for Rs 450?
+   [agent] calling tool stars_for_amount with {'amount_spent': 450}
+Agent: You will earn 4 Sunrise Stars for spending Rs 450.
+
+You: When do you close on Sunday?
+   [agent] calling tool search_cafe_docs with {'question': 'closing time Sunday'}
+Agent: On Sunday we close at 11:00 PM.
+
+You: What is 15 + 27?
+   [agent] calling tool add with {'a': 15, 'b': 27}
+Agent: 15 + 27 = 42.</code></pre>
+  <div class="note"><b>Small models aren't perfect</b>qwen2.5:1.5b is small, so sometimes it picks the wrong tool or answers without one. That's normal. Clear tool <b>docstrings</b> help a lot. For better tool choices, try your bigger model with <code>CHAT_MODEL=qwen2.5-coder:3b</code>, or download <code>qwen2.5:3b</code> if your laptop can handle it.</div>
+  <label class="done"><input type="checkbox" data-id="6.3"> Done</label>
+
+  <h3><span class="step">6.4</span>(Optional) Inspect your server with MCP Inspector</h3>
+  <p>MCP Inspector is an official web tool to click through your server's tools. It needs <a href="https://nodejs.org/" target="_blank">Node.js</a> installed. With your venv active:</p>
+<pre class="cmd"><code>npx @modelcontextprotocol/inspector python mcp_server.py</code></pre>
+  <p>A browser page opens. Click <b>Connect</b> → <b>Tools</b> → <b>List Tools</b> → pick <code>add</code> → enter numbers → <b>Run Tool</b>.</p>
+  <label class="done"><input type="checkbox" data-id="6.4"> Done</label>
+
+  <div class="ex"><h4>💾 Save to GitHub</h4>
+<pre class="cmd"><code>git add mcp_server.py mcp_client.py mcp_agent.py rag.py
+git commit -m "Add MCP server, client and agent"
+git push</code></pre></div>
+  <div class="ex"><h4>🏋️ Practice</h4><ol>
+    <li>Add a tool <code>is_open(day: str, hour: int) -&gt; bool</code> using the opening hours. Restart the agent and ask "Are you open on Sunday at 10 PM?"</li>
+    <li>Add a resource <code>cafe://policies</code> and read it from <code>mcp_client.py</code>.</li>
+    <li>Run the server over HTTP: in one terminal <code>python mcp_server.py http</code>. In <code>mcp_client.py</code> change <code>Client(SERVER)</code> to <code>Client("http://localhost:8001/mcp")</code>, then run the client in a second terminal. Same tools, different <b>transport</b>.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ MODULE 7 -->
+<section class="module" id="m7">
+  <h2>Module 7 · A web API with FastAPI</h2>
+  <p class="goal">Goal: let any program, or a browser, ask the café assistant questions over HTTP. This is also what we'll put into Docker.</p>
+
+  <h3><span class="step">7.1</span>Create app.py</h3>
+  <div class="filebox"><div class="fname">app.py<em>create this file</em></div><pre class="code"><code># A WEB API for our RAG assistant, built with FastAPI.
+# Other programs (or you, in the browser) can now ask questions over HTTP.
+#
+# Run me with:  uvicorn app:app --reload
+# Then open:    http://localhost:8000/docs   (an interactive test page made for you)
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+import rag
+
+app = FastAPI(title="Sunrise Cafe Assistant", version="1.0")
+
+
+# Pydantic models describe the shape of the JSON we accept (and check it for us)
+class Question(BaseModel):
+    question: str
+
+
+@app.get("/")                       # GET  = "give me something"
+def home():
+    return {"status": "ok", "message": "Sunrise Cafe assistant is running. Visit /docs"}
+
+
+@app.get("/search")
+def search(q: str, top_k: int = 3):  # /search?q=wifi&amp;top_k=2  (q and top_k are "query parameters")
+    return rag.search(q, top_k)
+
+
+@app.post("/ask")                   # POST = "here is some data, do something with it"
+def ask(body: Question):
+    return rag.answer(body.question)
+
+
+@app.post("/reindex")
+def reindex():
+    index = rag.build_index()
+    return {"chunks": len(index)}
+</code></pre></div>
+  <table>
+    <tr><th>Word</th><th>Meaning</th></tr>
+    <tr><td>Endpoint</td><td>A URL path your API answers, like <code>/ask</code>.</td></tr>
+    <tr><td>GET / POST</td><td>HTTP methods. GET reads; POST sends data in the request <b>body</b>.</td></tr>
+    <tr><td>Decorator <code>@app.post</code></td><td>The <code>@</code> line "attaches" the function below it to a URL.</td></tr>
+    <tr><td>Pydantic model</td><td>Defines and validates the JSON you accept: <code>{"question": "..."}</code>.</td></tr>
+  </table>
+  <label class="done"><input type="checkbox" data-id="7.1"> Done</label>
+
+  <h3><span class="step">7.2</span>Run it and test it in the browser</h3>
+<pre class="cmd"><code>uvicorn app:app --reload</code></pre>
+  <pre class="out"><code>INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Application startup complete.</code></pre>
+  <ol>
+    <li>Open <a href="http://localhost:8000" target="_blank">http://localhost:8000</a>: you'll see the JSON status message.</li>
+    <li>Open <a href="http://localhost:8000/search?q=wifi" target="_blank">http://localhost:8000/search?q=wifi</a>: the raw retrieval results.</li>
+    <li>Open <a href="http://localhost:8000/docs" target="_blank">http://localhost:8000/docs</a>: FastAPI made an interactive page for you. Click <b>POST /ask</b> → <b>Try it out</b> → change the body to <code>{"question": "Do you accept UPI?"}</code> → <b>Execute</b>.</li>
+  </ol>
+  <p>You can also call it from a second terminal:</p>
+  <div class="os">
+    <div><div class="label">Windows (PowerShell)</div><pre class="cmd"><code>Invoke-RestMethod -Uri http://localhost:8000/ask -Method Post -ContentType "application/json" -Body '{"question": "Do you accept UPI?"}'</code></pre></div>
+    <div><div class="label">Mac / Linux</div><pre class="cmd"><code>curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Do you accept UPI?"}'</code></pre></div>
+  </div>
+  <pre class="out"><code>{"question":"Do you accept UPI?","answer":"Yes, Sunrise Cafe accepts UPI, as well as cash and all major debit and credit cards.","sources":[{"id":"policies.txt#1","score":0.71}, ...]}</code></pre>
+  <p><code>--reload</code> restarts the server automatically when you save a file. Stop it with <code>Ctrl+C</code>.</p>
+  <label class="done"><input type="checkbox" data-id="7.2"> Done</label>
+
+  <div class="ex"><h4>💾 Save to GitHub</h4>
+<pre class="cmd"><code>git add app.py
+git commit -m "Add FastAPI web API"
+git push</code></pre></div>
+  <div class="ex"><h4>🏋️ Practice</h4><ol>
+    <li>Add <code>GET /health</code> that returns <code>{"ok": true}</code>.</li>
+    <li>Add <code>GET /documents</code> that returns the list of file names in <code>data/</code>.</li>
+  </ol></div>
+</section>
+
+<!-- ============================================================ MODULE 8 -->
+<section class="module" id="m8">
+  <h2>Module 8 · Deploy with Docker</h2>
+  <p class="goal">Goal: package the API into an image and run it as a container that still uses Ollama on your laptop.</p>
+
+  <div class="flow">
+    <div class="box">Dockerfile<small>recipe</small></div><div class="arrow">→ build →</div>
+    <div class="box">Image<small>ai-learning-lab</small></div><div class="arrow">→ run →</div>
+    <div class="box alt">Container<small>cafe-api, port 8000</small></div><div class="arrow">→</div>
+    <div class="box">Ollama on laptop<small>host.docker.internal:11434</small></div>
+  </div>
+
+  <h3><span class="step">8.1</span>Write the Dockerfile and .dockerignore</h3>
+  <p>Create a file named exactly <code>Dockerfile</code> (no extension) in the project folder:</p>
+  <div class="filebox"><div class="fname">Dockerfile<em>create this file</em></div><pre class="code"><code># A Dockerfile is a recipe for building an IMAGE.
+# Each line is one step (one "layer"). Docker caches layers so rebuilds are fast.
+
+# 1. Start from an official image that already has Python installed
+FROM python:3.12-slim
+
+# 2. All following commands run inside this folder in the image
+WORKDIR /app
+
+# 3. Copy ONLY the requirements first and install them.
+#    (If your code changes but requirements do not, Docker reuses this cached layer.)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 4. Now copy the rest of the project (files listed in .dockerignore are skipped)
+COPY . .
+
+# 5. Default settings. Inside a container, "localhost" means the container itself,
+#    so we reach Ollama on your laptop through the special name host.docker.internal
+ENV OLLAMA_HOST=http://host.docker.internal:11434
+
+# 6. Document which port the app listens on
+EXPOSE 8000
+
+# 7. The command that runs when a container starts.
+#    --host 0.0.0.0 lets connections from outside the container in.
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+</code></pre></div>
+  <p>And <code>.dockerignore</code>, which keeps junk out of the image, just like <code>.gitignore</code> does for Git:</p>
+  <div class="filebox"><div class="fname">.dockerignore<em>create this file</em></div><pre class="code"><code># Files NOT copied into the Docker image
+.git
+.venv
+venv
+__pycache__
+*.pyc
+index.json
+.env
+</code></pre></div>
+  <div class="why"><b>Why host.docker.internal?</b>A container is its own little computer. Inside it, <code>localhost</code> means <i>the container</i>, not your laptop, and Ollama isn't in the container. <code>host.docker.internal</code> is Docker Desktop's special name for <b>your laptop</b>.</div>
+  <label class="done"><input type="checkbox" data-id="8.1"> Done</label>
+
+  <h3><span class="step">8.2</span>Build the image</h3>
+<pre class="cmd"><code>docker build -t ai-learning-lab .
+docker images</code></pre>
+  <p><code>-t</code> gives the image a name (tag). The <code>.</code> means "use this folder" (the <b>build context</b>). The first build downloads Python, so it takes a few minutes. Run the build again and it's almost instant, thanks to <b>layer caching</b>.</p>
+  <pre class="out"><code>REPOSITORY        TAG       IMAGE ID       CREATED          SIZE
+ai-learning-lab   latest    3f2a1b9c8d7e   10 seconds ago   260MB</code></pre>
+  <label class="done"><input type="checkbox" data-id="8.2"> Done</label>
+
+  <h3><span class="step">8.3</span>Run a container</h3>
+  <p>Stop the uvicorn from Module 7 first (Ctrl+C), because both use port 8000.</p>
+  <div class="os">
+    <div><div class="label">Windows / Mac (Docker Desktop)</div><pre class="cmd"><code>docker run -d --name cafe-api -p 8000:8000 ai-learning-lab</code></pre></div>
+    <div><div class="label">Linux</div><pre class="cmd"><code>docker run -d --name cafe-api -p 8000:8000 \
+  --add-host=host.docker.internal:host-gateway \
+  ai-learning-lab</code></pre></div>
+  </div>
+  <table>
+    <tr><th>Flag</th><th>Meaning</th></tr>
+    <tr><td>-d</td><td>"Detached": run in the background.</td></tr>
+    <tr><td>--name cafe-api</td><td>A friendly name, so you don't need the long ID.</td></tr>
+    <tr><td>-p 8000:8000</td><td><b>laptop-port : container-port</b>. Use <code>-p 9000:8000</code> to reach it on port 9000 instead.</td></tr>
+  </table>
+<pre class="cmd"><code>docker ps                    <span class="c"># running containers</span>
+docker logs cafe-api         <span class="c"># what the app printed</span>
+docker logs -f cafe-api      <span class="c"># keep following the logs live (Ctrl+C to stop following)</span></code></pre>
+  <p>Now open <a href="http://localhost:8000/docs" target="_blank">http://localhost:8000/docs</a> and ask a question, exactly as before. This time it's answered from <b>inside a container</b>. Watch the logs: the first question builds the index, then answers.</p>
+  <label class="done"><input type="checkbox" data-id="8.3"> Done</label>
+
+  <h3><span class="step">8.4</span>Look inside, change settings, clean up</h3>
+<pre class="cmd"><code>docker exec -it cafe-api bash      <span class="c"># open a shell INSIDE the container</span>
+ls                                 <span class="c"># your project files, at /app</span>
+env | grep OLLAMA                  <span class="c"># the environment variable from the Dockerfile</span>
+exit                               <span class="c"># leave the container (it keeps running)</span></code></pre>
+  <p>Stop and remove the container, then start one with a different model using <code>-e</code> (an environment variable):</p>
+<pre class="cmd"><code>docker stop cafe-api
+docker rm cafe-api
+docker run -d --name cafe-api -p 8000:8000 -e CHAT_MODEL=qwen2.5:0.5b ai-learning-lab
+docker stop cafe-api
+docker rm cafe-api</code></pre>
+  <p>You can also see, start, stop and read logs of containers in the <b>Docker Desktop</b> app under "Containers".</p>
+  <label class="done"><input type="checkbox" data-id="8.4"> Done</label>
+
+  <h3><span class="step">8.5</span>Docker Compose: one file, one command</h3>
+  <p>Typing long <code>docker run</code> commands gets old. Create <code>docker-compose.yml</code>:</p>
+  <div class="filebox"><div class="fname">docker-compose.yml<em>create this file</em></div><pre class="code"><code># docker compose lets you describe how to run your container(s) in one file,
+# instead of typing a long "docker run ..." command every time.
+# Start:  docker compose up --build        Stop:  docker compose down
+
+services:
+  cafe-api:
+    build: .                     # build the image from the Dockerfile in this folder
+    image: ai-learning-lab:latest
+    container_name: cafe-api
+    ports:
+      - "8000:8000"              # laptop port 8000 -&gt; container port 8000
+    environment:
+      OLLAMA_HOST: http://host.docker.internal:11434
+      CHAT_MODEL: qwen2.5:1.5b
+      EMBED_MODEL: nomic-embed-text
+    volumes:
+      - ./data:/app/data         # share the data folder: edit files on your laptop, the container sees them
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; harmless on Windows/Mac
+    restart: unless-stopped
+</code></pre></div>
+<pre class="cmd"><code>docker compose up --build -d       <span class="c"># build the image and start in the background</span>
+docker compose ps
+docker compose logs -f             <span class="c"># Ctrl+C to stop following</span></code></pre>
+  <p>Test at <a href="http://localhost:8000/docs" target="_blank">localhost:8000/docs</a>. Now try the <b>volume</b>: add a line to <code>data/menu.txt</code> on your laptop, e.g. <code>Samosa costs Rs 40.</code>, call <b>POST /reindex</b> in /docs, then ask "How much is a samosa?". The container saw your edit without rebuilding.</p>
+<pre class="cmd"><code>docker compose down                <span class="c"># stop and remove everything compose started</span></code></pre>
+  <label class="done"><input type="checkbox" data-id="8.5"> Done</label>
+
+  <h3><span class="step">8.6</span>(Optional) Share your image on Docker Hub</h3>
+  <p>Create a free account at <a href="https://hub.docker.com/" target="_blank">hub.docker.com</a>. Then (replace <code>YOUR-DOCKER-ID</code>):</p>
+<pre class="cmd"><code>docker login
+docker tag ai-learning-lab YOUR-DOCKER-ID/ai-learning-lab:1.0
+docker push YOUR-DOCKER-ID/ai-learning-lab:1.0</code></pre>
+  <p>Anyone with Docker and Ollama can now run <code>docker run -p 8000:8000 YOUR-DOCKER-ID/ai-learning-lab:1.0</code>. That's <b>deployment</b>: the same steps put an app on a cloud server.</p>
+  <label class="done"><input type="checkbox" data-id="8.6"> Done</label>
+
+  <h3><span class="step">8.7</span>Add a README and do the final push</h3>
+  <p>Replace your <code>README.md</code> with this, so visitors to your GitHub repo understand it:</p>
+  <div class="filebox"><div class="fname">README.md<em>create this file</em></div><pre class="code"><code># AI Learning Lab
+
+My practice project for learning Python, Git, LLMs with Ollama, RAG, MCP and Docker.
+
+## What's inside
+
+| File | What it does |
+|------|--------------|
+| `python_basics/` | Six small Python lessons |
+| `ollama_chat.py` | Chat with a local LLM (qwen2.5:1.5b) |
+| `ollama_embed.py` | Turn text into embeddings and compare meanings |
+| `data/` | Sample documents for a fictional cafe |
+| `rag.py` | Retrieval-Augmented Generation from scratch |
+| `mcp_server.py` | An MCP server with tools, a resource and a prompt |
+| `mcp_client.py` | An MCP client that calls the server |
+| `mcp_agent.py` | An AI agent: Ollama + MCP tools |
+| `app.py` | A FastAPI web API for the RAG assistant |
+| `Dockerfile`, `docker-compose.yml` | Run the API in Docker |
+
+## Quick start
+
+```bash
+ollama pull qwen2.5:1.5b
+ollama pull nomic-embed-text
+python -m venv .venv
+# Windows: .venv\Scripts\activate     Mac/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python rag.py
+```
+
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8000/docs
+</code></pre></div>
+  <div class="ex"><h4>💾 Save to GitHub</h4>
+<pre class="cmd"><code>git add Dockerfile .dockerignore docker-compose.yml README.md
+git commit -m "Add Docker deployment and README"
+git push
+git log --oneline</code></pre>
+  <p>Open your repo on GitHub. Your whole learning journey is there, commit by commit. 🎉</p></div>
+  <label class="done"><input type="checkbox" data-id="8.7"> Done</label>
+</section>
+
+<!-- ============================================================ MODULE 9 -->
+<section class="module" id="m9">
+  <h2>Module 9 · Practice and next steps</h2>
+  <p class="goal">Goal: prove to yourself that you understand it, by building without step-by-step instructions.</p>
+
+  <div class="ex"><h4>🧪 Mini project 1: a "My College" assistant</h4><ol>
+    <li>Create a new GitHub repo <code>college-assistant</code> and clone it.</li>
+    <li>Write 3 text files about your college or course (subjects, timetable, rules).</li>
+    <li>Copy <code>rag.py</code> and <code>app.py</code>; change the system prompt and the "I don't know" text.</li>
+    <li>Commit on a branch, open a PR, merge it.</li>
+    <li>Add a Dockerfile and run it with Docker Compose on port 9000.</li>
+  </ol></div>
+
+  <div class="ex"><h4>🧪 Mini project 2: a "Notes" MCP server</h4><ol>
+    <li>Make an MCP server with tools <code>add_note(text: str)</code> and <code>list_notes() -&gt; str</code> that save to <code>notes.json</code>.</li>
+    <li>Add a resource <code>notes://all</code>.</li>
+    <li>Connect your agent to it and say: "Remember that my exam is on Monday", then "What do you remember?"</li>
+  </ol></div>
+
+  <h3>Check yourself: can you explain…</h3>
+  <details><summary>Why does the chatbot need the history list to remember things?</summary><p>The model is <b>stateless</b>: each call starts fresh. Memory is just us re-sending the previous messages inside the context window.</p></details>
+  <details><summary>What is the difference between an embedding model and a chat model?</summary><p>A chat model <i>generates text</i>. An embedding model turns text into a <i>vector</i> that represents meaning, for search and comparison. RAG uses both.</p></details>
+  <details><summary>Why do we chunk documents?</summary><p>So we can retrieve only the small, relevant pieces. That makes search more precise and keeps prompts inside the context window. Overlap avoids cutting an idea in half.</p></details>
+  <details><summary>RAG or fine-tuning: which would you use to teach a model your café's prices?</summary><p>RAG. Prices change, and with RAG you just edit a text file. Fine-tuning is better for changing a model's style or behaviour.</p></details>
+  <details><summary>What are the three things an MCP server can offer?</summary><p><b>Tools</b> (actions the AI can call), <b>resources</b> (read-only data by URI) and <b>prompts</b> (reusable templates).</p></details>
+  <details><summary>What makes a program an "agent"?</summary><p>An LLM in a <b>loop</b> that can choose tools, see their results, and decide what to do next until the task is done.</p></details>
+  <details><summary>What's the difference between an image and a container?</summary><p>An image is the packaged blueprint (read-only). A container is a running instance of it. One image, many containers.</p></details>
+  <details><summary>Why can't the container use localhost:11434 to reach Ollama?</summary><p>Inside a container, localhost is the container itself. <code>host.docker.internal</code> points to your laptop.</p></details>
+  <details><summary>What's the difference between git commit and git push?</summary><p><code>commit</code> saves a snapshot on <i>your laptop</i>. <code>push</code> uploads your commits to <i>GitHub</i>.</p></details>
+
+  <h3>What to learn next</h3>
+  <table>
+    <tr><th>Topic</th><th>Why</th></tr>
+    <tr><td>A real vector database</td><td>Swap <code>index.json</code> for <b>ChromaDB</b> or <b>Qdrant</b> (Qdrant runs in Docker) when you have thousands of chunks.</td></tr>
+    <tr><td>Reading PDFs</td><td>Use the <code>pypdf</code> package to load PDF text into your RAG.</td></tr>
+    <tr><td>Better chunking</td><td>Split by paragraphs or headings instead of word counts.</td></tr>
+    <tr><td>Evaluation</td><td>Write 20 questions with known answers and measure how many your RAG gets right after each change.</td></tr>
+    <tr><td>Using your MCP server in real apps</td><td>Claude Desktop and VS Code can connect to MCP servers through a small JSON config that points at <code>python mcp_server.py</code>.</td></tr>
+    <tr><td>GitHub Actions</td><td>Automatically test your code or build your Docker image on every push.</td></tr>
+    <tr><td>Frameworks</td><td>Once you understand the from-scratch version, try LangChain or LlamaIndex, which package these same steps.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ TROUBLESHOOTING -->
+<section class="module" id="help">
+  <h2>Troubleshooting</h2>
+  <p class="goal">Errors are normal. Read the <b>last line</b> of the error first; it usually tells you what's wrong.</p>
+  <table>
+    <tr><th>Problem</th><th>Fix</th></tr>
+    <tr><td>'python' is not recognized</td><td>Windows: reinstall Python with "Add to PATH" ticked, or use <code>py</code>. Mac: use <code>python3</code>.</td></tr>
+    <tr><td>running scripts is disabled</td><td><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code>, then activate the venv again.</td></tr>
+    <tr><td>ModuleNotFoundError: No module named 'ollama'</td><td>The venv isn't active (no <code>(.venv)</code> in your prompt). Activate it, then <code>pip install -r requirements.txt</code>.</td></tr>
+    <tr><td>ConnectionError / Failed to connect to Ollama</td><td>Start the Ollama app. Check that <a href="http://localhost:11434">localhost:11434</a> says "Ollama is running".</td></tr>
+    <tr><td>model "qwen2.5:1.5b" not found</td><td><code>ollama pull qwen2.5:1.5b</code> (and <code>ollama pull nomic-embed-text</code>). Check with <code>ollama list</code>.</td></tr>
+    <tr><td>Answers are very slow</td><td>Normal on laptops without a GPU. Use <code>qwen2.5:0.5b</code>, close other apps, and keep prompts short.</td></tr>
+    <tr><td>FileNotFoundError: data/…</td><td>Run commands from the <code>ai-learning-lab</code> folder. Check with <code>pwd</code>.</td></tr>
+    <tr><td>RAG gives old answers after editing data</td><td>Delete <code>index.json</code> or run <code>python rag.py</code> (it rebuilds). In the API, call <b>POST /reindex</b>.</td></tr>
+    <tr><td>mcp_client.py hangs or shows JSON errors</td><td>Run it from the project folder. Make sure nothing in the server <code>print()</code>s. Run <code>python mcp_server.py</code> alone to see any Python error.</td></tr>
+    <tr><td>ImportError: mcp.server.fastmcp</td><td>That's old (version 1) example code from the internet. This guide uses MCP version 2: <code>from mcp.server.mcpserver import MCPServer</code>.</td></tr>
+    <tr><td>Agent never calls tools</td><td>Use a model that supports tools (<code>qwen2.5</code>, <code>qwen2.5-coder</code>, <code>llama3.2</code>). Make docstrings clearer. Ask more directly.</td></tr>
+    <tr><td>git push: Authentication failed</td><td>Passwords don't work. Use the browser login (Windows) or <code>gh auth login</code> (Mac/Linux).</td></tr>
+    <tr><td>git push: rejected (fetch first)</td><td>GitHub has commits you don't. Run <code>git pull</code>, then <code>git push</code>.</td></tr>
+    <tr><td>Merge conflict</td><td>Open the file and look for <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> … <code>=======</code> … <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Keep the lines you want, delete the markers, then <code>git add</code> and <code>git commit</code>.</td></tr>
+    <tr><td>Committed a secret by mistake</td><td>Change that password or key immediately. Removing it from a later commit doesn't remove it from history.</td></tr>
+    <tr><td>Docker: Cannot connect to the Docker daemon</td><td>Start Docker Desktop and wait for "Engine running".</td></tr>
+    <tr><td>port is already allocated</td><td>Something else uses 8000 (old container or uvicorn). Run <code>docker ps</code> → <code>docker stop cafe-api</code>, or use <code>-p 9000:8000</code>.</td></tr>
+    <tr><td>Container can't reach Ollama</td><td>Check <code>OLLAMA_HOST=http://host.docker.internal:11434</code>. On Linux, add <code>--add-host=host.docker.internal:host-gateway</code>, and make Ollama listen on all addresses by setting <code>OLLAMA_HOST=0.0.0.0</code> for the Ollama service.</td></tr>
+    <tr><td>The container name "/cafe-api" is already in use</td><td><code>docker rm -f cafe-api</code>, then run again.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ CHEATS -->
+<section class="module" id="cheats">
+  <h2>Cheat sheets</h2>
+  <h3>Git</h3>
+<pre class="cmd"><code>git clone URL                 <span class="c"># download a repo</span>
+git status                    <span class="c"># what changed?</span>
+git add FILE   /   git add .  <span class="c"># stage changes</span>
+git commit -m "message"       <span class="c"># save a snapshot</span>
+git push                      <span class="c"># upload to GitHub</span>
+git pull                      <span class="c"># download from GitHub</span>
+git log --oneline             <span class="c"># history</span>
+git diff                      <span class="c"># see unstaged changes</span>
+git switch -c NAME            <span class="c"># new branch</span>
+git switch main               <span class="c"># go back to main</span>
+git branch                    <span class="c"># list branches</span>
+git push -u origin NAME       <span class="c"># push a new branch</span>
+git merge NAME                <span class="c"># merge a branch into the current one</span></code></pre>
+  <h3>Python and venv</h3>
+<pre class="cmd"><code>python -m venv .venv                         <span class="c"># create</span>
+.venv\Scripts\Activate.ps1                   <span class="c"># activate (Windows)</span>
+source .venv/bin/activate                    <span class="c"># activate (Mac/Linux)</span>
+pip install -r requirements.txt              <span class="c"># install packages</span>
+pip freeze                                   <span class="c"># exact versions installed</span>
+python file.py                               <span class="c"># run a script</span>
+deactivate                                   <span class="c"># leave the venv</span></code></pre>
+  <h3>Ollama</h3>
+<pre class="cmd"><code>ollama list                   <span class="c"># downloaded models</span>
+ollama pull MODEL             <span class="c"># download a model</span>
+ollama run MODEL              <span class="c"># chat in terminal (/bye to exit)</span>
+ollama ps                     <span class="c"># models loaded in memory right now</span>
+ollama rm MODEL               <span class="c"># delete a model</span></code></pre>
+  <h3>Docker</h3>
+<pre class="cmd"><code>docker build -t NAME .                       <span class="c"># build an image</span>
+docker images                                <span class="c"># list images</span>
+docker run -d --name C -p 8000:8000 NAME     <span class="c"># start a container</span>
+docker ps   /   docker ps -a                 <span class="c"># running / all containers</span>
+docker logs -f C                             <span class="c"># follow logs</span>
+docker exec -it C bash                       <span class="c"># shell inside</span>
+docker stop C  &amp;&amp;  docker rm C               <span class="c"># stop and remove</span>
+docker compose up --build -d                 <span class="c"># start with compose</span>
+docker compose down                          <span class="c"># stop compose</span>
+docker system prune                          <span class="c"># clean up unused stuff (asks first)</span></code></pre>
+</section>
+
+<footer>AI Learning Lab · Code tested with Python 3.13, ollama 0.6, mcp 2.3 and FastAPI. Happy learning! 🚀</footer>
+</main>
+
+<script>
+// Copy buttons on every code block
+document.querySelectorAll("pre").forEach(function (pre) {
+  if (pre.classList.contains("tree")) return;
+  var btn = document.createElement("button");
+  btn.className = "copy";
+  btn.textContent = "Copy";
+  btn.addEventListener("click", function () {
+    var code = pre.querySelector("code") || pre;
+    var text = code.innerText;
+    if (pre.classList.contains("cmd")) {
+      // drop "# comment" helpers so commands paste cleanly
+      text = text.split("\n").map(function (l) { return l.replace(/\s+#\s.*$/, ""); }).join("\n");
+    }
+    var done = function () { btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy"; }, 1400); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  });
+  pre.appendChild(btn);
+});
+function fallback(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+// Progress checkboxes (saved in this browser)
+var KEY = "ai-learning-lab-progress";
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+var boxes = document.querySelectorAll("label.done input");
+function updateProgress() {
+  var done = 0;
+  boxes.forEach(function (b) { if (b.checked) done++; });
+  document.getElementById("bar").style.width = (100 * done / boxes.length) + "%";
+  document.getElementById("progress-text").textContent = done + " of " + boxes.length + " steps done";
+}
+boxes.forEach(function (b) {
+  b.checked = !!saved[b.dataset.id];
+  b.addEventListener("change", function () {
+    saved[b.dataset.id] = b.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    updateProgress();
+  });
+});
+updateProgress();
+
+// Highlight the current module in the side menu
+var links = document.querySelectorAll("nav#side a");
+var sections = document.querySelectorAll("section.module");
+window.addEventListener("scroll", function () {
+  var current = "";
+  sections.forEach(function (s) { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+  links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + current); });
+});
+links.forEach(function (a) { a.addEventListener("click", function () { document.getElementById("side").classList.remove("open"); }); });
+</script>
+</body>
+</html>
