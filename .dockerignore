@@ -1,0 +1,8 @@
+# Files NOT copied into the Docker image
+.git
+.venv
+venv
+__pycache__
+*.pyc
+index.json
+.env

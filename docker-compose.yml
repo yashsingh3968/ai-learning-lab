@@ -1,0 +1,20 @@
+# docker compose lets you describe how to run your container(s) in one file,
+# instead of typing a long "docker run ..." command every time.
+# Start:  docker compose up --build        Stop:  docker compose down
+
+services:
+  cafe-api:
+    build: .                     # build the image from the Dockerfile in this folder
+    image: ai-learning-lab:latest
+    container_name: cafe-api
+    ports:
+      - "8000:8000"              # laptop port 8000 -> container port 8000
+    environment:
+      OLLAMA_HOST: http://host.docker.internal:11434
+      CHAT_MODEL: qwen2.5:1.5b
+      EMBED_MODEL: nomic-embed-text
+    volumes:
+      - ./data:/app/data         # share the data folder: edit files on your laptop, the container sees them
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; harmless on Windows/Mac
+    restart: unless-stopped
